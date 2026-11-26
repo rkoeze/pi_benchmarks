@@ -1,0 +1,24 @@
+version: 1
+name: tool-results-auto-compaction
+promptCount: 500
+toolCallsPerPrompt: 1
+seed: 42
+
+prompt: { bytes: 32 }
+finalResponse:
+  bytes: 256
+toolCalls:
+  - tool: fixture_read
+    args:
+      path: { bytes: 64 }
+
+tools:
+  fixture_read:
+    description: "Return synthetic file contents."
+    stringArgs: [path]
+    result:
+      bytes: 8192
+
+compaction:
+  enabled: true
+  summaryText: "Fixture inspection through compaction {{compaction}}."
