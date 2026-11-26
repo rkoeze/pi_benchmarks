@@ -8,6 +8,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { payload } from "./coding-agent-memory-payload.mjs";
+import { writeMemoryChart } from "./plot-coding-agent-memory.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const piRoot = join(root, "vendor/pi");
@@ -229,6 +230,8 @@ async function main() {
   console.log(`${manifest.success ? "Completed" : "Failed"}: ${prompts} prompts, ${turns} turns, ` +
     `${toolCalls} tool calls, ${compactions} completed compactions\n${manifestPath}`);
   if (error) throw error;
+  try { console.log(writeMemoryChart(outDir)); }
+  catch (plotError) { console.warn(`Benchmark completed, but chart generation failed: ${plotError.message}`); }
 }
 
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

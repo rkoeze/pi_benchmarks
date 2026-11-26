@@ -4,21 +4,29 @@ Run hundreds or thousands of model turns in one Pi coding-agent session. Use a Y
 
 ## Implementation scope
 
-Keep the implementation to a small runner, one Pi extension, and one example YAML fixture. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks. Prefer fewer lines of straightforward code. Add a helper or configuration option only when the workload, measurement, or output needs it. Each invocation runs one scenario in one Pi process.
+The [runner](../scripts/benchmark-coding-agent-memory.mjs) drives one Pi process per invocation. The [extension](../scripts/coding-agent-memory-extension.mjs) measures the workload inside Pi. Both use the same [seeded payload generator](../scripts/coding-agent-memory-payload.mjs); a separate [plotter](../scripts/plot-coding-agent-memory.mjs) reads the saved results. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks rather than modifying Pi.
 
 ## Runner
 
-- Add `scripts/benchmark-coding-agent-memory.mjs` and put the example YAML under `scenarios/`. Launch the pinned Pi build with `--mode rpc --no-session`, following the startup profiler’s RPC path. The runner drives prompts over RPC, and the extension samples heap inside the Pi process. Measurements include the CLI’s RPC event serialization. [Startup profiler](../vendor/pi/scripts/profile-coding-agent-node.mjs#L350) · [RPC event output](../vendor/pi/packages/coding-agent/src/modes/rpc/rpc-mode.ts#L330)
+- Launch the built CLI from `vendor/pi` with `--mode rpc --no-session`, following the startup profiler’s RPC path. The runner drives prompts over RPC, and the extension samples heap inside the Pi process. Measurements include the CLI’s RPC event serialization. [Startup profiler](../vendor/pi/scripts/profile-coding-agent-node.mjs#L350) · [RPC event output](../vendor/pi/packages/coding-agent/src/modes/rpc/rpc-mode.ts#L330)
 - Give the child a temporary home, an empty workspace as its working directory, a temporary `PI_CODING_AGENT_DIR`, `PI_OFFLINE=1`, and `PI_SKIP_VERSION_CHECK=1`. Use a controlled environment to keep caller configuration and provider credentials out of the run. Write only `compaction.enabled` to the temporary agent directory’s `settings.json`. Let Pi use its normal file-backed credential store, which starts empty. `--no-session` keeps one in-memory session for the run. Pi supplies its default compaction budgets, system prompt, retry policy, and cache-warming mode. [CLI session setup](../vendor/pi/packages/coding-agent/src/main.ts#L400) · [Credential storage](../vendor/pi/packages/coding-agent/src/core/model-runtime.ts#L218)
-- Disable local discovery with `--no-extensions --no-skills --no-prompt-templates --no-themes --no-context-files`. Explicitly load the shipped built-ins through `-e builtin:<name>` and the benchmark extension through `-e <path>`. Pass the parsed scenario and output paths to the extension. Select `--model faux/faux-1` and allowlist the canned tools with `--tools`, or use `--no-tools` for a text-only run. Record the model and active tools in the manifest. [CLI flags](../vendor/pi/packages/coding-agent/src/cli/args.ts#L318) · [Built-in extensions](../vendor/pi/packages/coding-agent/src/extensions/index.ts#L7)
+- Disable local discovery with `--no-extensions --no-skills --no-prompt-templates --no-themes --no-context-files`. Explicitly load the shipped built-ins through `-e builtin:<name>` and the benchmark extension through `-e <path>`. Before launch, the runner writes `manifest.json`. The extension reads the scenario and snapshot selectors from that file via `PI_MEMORY_BENCHMARK_MANIFEST`. Select `--model faux/faux-1` and allowlist the canned tools with `--tools`, or use `--no-tools` for a text-only run. Record the model and active tools in the manifest. [CLI flags](../vendor/pi/packages/coding-agent/src/cli/args.ts#L318) · [Built-in extensions](../vendor/pi/packages/coding-agent/src/extensions/index.ts#L7)
 - Use `get_state` to verify readiness, the selected model, and the compaction setting. For each prompt, require a successful `started` response and an `agent_settled` event with `aborted: false` before sending the next. Drain stdout continuously and retain only scalar counters and status. Close stdin after the last prompt settles and any requested snapshots finish, then check the child’s exit status. Count model turns across the session and compaction summary requests separately. [RPC run lifecycle](../vendor/pi/packages/coding-agent/docs/rpc.md#L58)
 
-Proposed invocation from the repository root:
+From the repository root, build the pinned Pi checkout before the first run and rebuild it whenever the pin changes. The runner records `vendor/pi`’s Git `HEAD` but does not verify that the compiled CLI matches it.
 
 ```sh
+git submodule update --init vendor/pi
+(cd vendor/pi && npm ci --ignore-scripts && npm run build)
+```
+
+Run the fixture with a new or empty output directory:
+
+```sh
+mkdir -p benchmark-results
 node scripts/benchmark-coding-agent-memory.mjs \
   --scenario scenarios/tool-results-auto-compaction.yaml \
-  --out-dir benchmark-results/tool-results-auto
+  --out-dir "$(mktemp -d benchmark-results/tool-results-auto.XXXXXX)"
 ```
 
 ## YAML scenario
@@ -75,12 +83,16 @@ Use synchronous extension hooks to sample `process.memoryUsage().heapUsed` in by
 
 Every row includes the event sequence number, elapsed milliseconds, and heap bytes. A compaction can occur between two responses to one prompt, so use the event sequence to establish ordering. Heap reads do not force garbage collection, so they include temporary allocations. The compaction interval excludes automatic preparation. Count successful `stop` and `toolUse` turns. Treat unexpected stops, tool or compaction errors, extension errors, missing event pairs, and write failures as run failures. Preserve partial output and close the writer on `session_shutdown`. [Automatic compaction events](../vendor/pi/packages/coding-agent/src/core/agent-session.ts#L3280) · [Extension shutdown hook](../vendor/pi/packages/coding-agent/docs/extensions.md#session_shutdown)
 
-Write the trace and run manifest to the given output directory. Include the scenario, Pi revision, Node version, final counts, and success or failure in the manifest. In the runner, compare the final prompt, turn, and tool-call counts to the requested workload before declaring success. Always report the number of completed compactions, including zero. A run that completes its workload with zero compactions is valid and has no compaction markers in the trace. Leave forced garbage collection and snapshots off for the ordinary run.
+The extension writes its counts and runtime settings to a temporary `worker.json` via `PI_MEMORY_BENCHMARK_STATE`. After Pi exits, the runner merges that state into `manifest.json`, checks prompt, turn, and tool-call totals against the requested workload, and records success or failure alongside the scenario, Pi revision, and Node version. Zero completed compactions is valid. Ordinary runs do not force GC or take snapshots.
+
+After a successful run, the runner renders `memory.svg` from the saved checkpoints. The chart plots heap usage (MiB) and `activeMessages` by completed model turn, marking each successful compaction. `activeMessages` counts messages in the model’s current context, not the full in-memory transcript: older tool results can remain in memory after compaction. To regenerate the chart without rerunning Pi, use `node scripts/plot-coding-agent-memory.mjs <results-directory>`.
 
 ## Heap snapshots
 
-Start with `checkpoints.jsonl` to see how heap usage changes across turns. To inspect which objects remain, repeat the scenario in a fresh output directory with `--snapshots`, for example `--snapshots ready,prompt:100,end`. This still produces the numeric trace, but forcing GC and writing the full object graph perturb both heap and timing. The runner enables `--expose-gc` on the Pi child only for these runs. Use a benchmark extension command over RPC to capture at ready, after selected prompts settle, after the prompt containing a selected compaction settles, or at the end of the run. Wait for the command to finish before sending the next prompt or closing stdin. In the child, wait for idle, yield to the event loop, collect garbage, then write a `.heapsnapshot` with `node:v8.writeHeapSnapshot()`. Save the prompt, turn, and compaction ordinals with each snapshot. [RPC command handling](../vendor/pi/packages/coding-agent/docs/rpc.md#L58) · [Pi’s retained-heap helper](../vendor/pi/packages/durable/test/heap-retained.ts)
+To compare live objects early and late in the fixture, repeat it in a fresh output directory with `--snapshots compaction:1,compaction:11`. Selectors are `ready`, `prompt:N`, `compaction:N`, and `end`. A `compaction:N` snapshot is taken after the prompt containing that compaction settles, not inside compaction. A requested selector that is never reached fails the run.
+
+Only snapshot runs enable `--expose-gc` in the Pi child. At each selected point the runner sends an extension command over RPC and waits for it to finish. The child waits for idle, yields to the event loop, forces GC, and writes a `.heapsnapshot` with `node:v8.writeHeapSnapshot()`. Its `.heapsnapshot.json` sidecar records the prompt, turn, and compaction ordinals. Snapshot runs still write `checkpoints.jsonl`, but collecting garbage and writing snapshots affect both heap usage and timing. [RPC command handling](../vendor/pi/packages/coding-agent/docs/rpc.md#L58) · [Pi’s retained-heap helper](../vendor/pi/packages/durable/test/heap-retained.ts)
 
 ## Acceptance
 
-Run the example 500-prompt fixture once in a single Pi CLI process in RPC mode. The run completes successfully and writes its checkpoint trace and run manifest.
+Run the example fixture in a single Pi CLI process in RPC mode. Pi must exit cleanly, `checkpoints.jsonl` must reach `finished`, and `manifest.json` must report success with 500 settled prompts, 1,000 completed turns, and 500 tool calls. `memory.svg` is a convenience, not a pass condition: a rendering failure produces a warning without invalidating the measurements.
