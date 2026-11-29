@@ -85,7 +85,7 @@ Every row includes the event sequence number, elapsed milliseconds, and heap byt
 
 The extension writes its counts and runtime settings to a temporary `worker.json` via `PI_MEMORY_BENCHMARK_STATE`. After Pi exits, the runner merges that state into `manifest.json`, checks prompt, turn, and tool-call totals against the requested workload, and records success or failure alongside the scenario, Pi revision, and Node version. Zero completed compactions is valid. Ordinary runs do not force GC or take snapshots.
 
-After a successful run, the runner renders `memory.svg` from the saved checkpoints. The chart plots heap usage (MiB) and `activeMessages` by completed model turn, marking each successful compaction. `activeMessages` counts messages in the model’s current context, not the full in-memory transcript: older tool results can remain in memory after compaction. To regenerate the chart without rerunning Pi, use `node scripts/plot-coding-agent-memory.mjs <results-directory>`.
+After a successful run, the runner renders `memory.svg` from the saved checkpoints. The chart plots heap usage (MiB) and `activeMessages` by completed model turn, marking each successful compaction. `activeMessages` counts messages in the model’s current context, not the full in-memory transcript: older tool results can remain in memory after compaction. To regenerate the chart without rerunning Pi, use `node scripts/plot-coding-agent-memory.mjs <results-directory>`. For a self-contained `memory.html` with the chart and a table of completed compactions, use `node scripts/plot-coding-agent-memory.mjs --html <results-directory>` instead.
 
 ## Heap snapshots
 
