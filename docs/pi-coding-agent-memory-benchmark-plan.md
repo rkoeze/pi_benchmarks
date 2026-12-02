@@ -93,7 +93,7 @@ After each successful run, the runner writes `memory.svg` and a self-contained `
 
 Only publish selected runs. `benchmark_results/` is ignored by default; to keep a report in Git, explicitly stage its `memory.html` and `memory.svg` with `git add -f`. Keep manifests, raw checkpoints, build logs, and heap snapshots local.
 
-To serve the rendered reports, put the same two files in a unique folder under `runs/` on the `gh-pages` branch and link them from the [report index](https://rkoeze.github.io/pi_benchmarks/). On the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki), use `[![Heap and context by model turn](SVG_URL)](HTML_URL)` to show the chart and open the full report on click.
+Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki). In the `pi_benchmarks.wiki.git` checkout, put the SVG in a unique run folder under `images/` and embed it on the report page with a relative link, such as `![Heap and active context by model turn](images/<run>/memory.svg)`. Copy the completed compactions table from `memory.html` into the wiki page as Markdown. Keep the wiki homepage as a single link to the heap usage reports.
 
 ## Heap snapshots
 
