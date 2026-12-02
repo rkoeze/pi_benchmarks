@@ -95,7 +95,7 @@ ${panel("Pi heap used (MiB)", "heapBytes", MiB, 232, 401, "#295e93")}
 <path d="M887 213h23" class="guide"/><circle class="marker" cx="898" cy="213" r="3.5"/>${text(918, 217, "Completed compaction", 'class="tick"')}
 ${panel("Active context (messages)", "activeMessages", 1, 458, 550, "#10776d")}
 ${ticks.join("\n")}${text((left + right) / 2, 597, "Completed model turns", 'text-anchor="middle" class="label"')}
-${text(40, 626, `Heap includes temporary allocations. ${run.snapshots.length ? "Snapshot run: GC was forced at selected checkpoints." : "No forced GC. Context compaction is not garbage collection."}`, 'class="tick"')}
+${text(40, 626, `Heap includes temporary allocations. ${run.snapshots.length ? "Snapshot run: GC was forced at selected checkpoints." : "No forced GC. Context compaction is not garbage collection."}${run.gcTrace ? " GC tracing enabled." : ""}`, 'class="tick"')}
 </svg>\n`;
   const htmlPath = resolve(dir, "memory.html");
   writeFileSync(htmlPath, htmlReport(scenario, chart, compactions));

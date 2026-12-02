@@ -1,6 +1,6 @@
 # Pi coding agent memory benchmark plan
 
-Run hundreds or thousands of model turns in one Pi coding-agent session. Use a YAML scenario to drive a fake streaming model and canned tools through Pi’s normal session and compaction paths. Record one small heap checkpoint per completed model turn and two per compaction. Use heap snapshots to investigate growth that repeats across runs.
+Run hundreds or thousands of model turns in one Pi coding-agent session. Use a YAML scenario to drive a fake streaming model and canned tools through Pi’s normal session and compaction paths. Record one small heap checkpoint per completed model turn and two per compaction. Use GC traces to identify collections and heap snapshots to investigate growth that repeats across runs.
 
 ## Implementation scope
 
@@ -91,9 +91,23 @@ The extension writes its counts and runtime settings to a temporary `worker.json
 
 After each successful run, the runner writes `memory.svg` and a self-contained `memory.html` with the same chart and a table of completed compactions. The chart plots heap usage (MiB) and `activeMessages` by completed model turn, marking each successful compaction. `activeMessages` counts messages in the model’s current context, not the full in-memory transcript: older tool results can remain in memory after compaction. Use `node scripts/plot-coding-agent-memory.mjs <results-directory>` to regenerate both files without rerunning Pi. Point it at a single run’s directory (e.g. `benchmark_results/v1.7.0/`), or pass `--html` to regenerate just the HTML.
 
-Only publish selected runs. `benchmark_results/` is ignored by default; to keep a report in Git, explicitly stage its `memory.html` and `memory.svg` with `git add -f`. Keep manifests, raw checkpoints, build logs, and heap snapshots local.
+Only publish selected runs. `benchmark_results/` is ignored by default; to keep a report in Git, explicitly stage its `memory.html` and `memory.svg` with `git add -f`. Keep manifests, raw checkpoints, build logs, GC traces, and heap snapshots local.
 
 Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki). In the `pi_benchmarks.wiki.git` checkout, put the SVG in a unique run folder under `images/` and embed it on the report page with a relative link, such as `![Heap and active context by model turn](images/<run>/memory.svg)`. Copy the completed compactions table from `memory.html` into the wiki page as Markdown. Keep the wiki homepage as a single link to the heap usage reports.
+
+## GC tracing
+
+To see when and why V8 collects without forcing GC, run a separate diagnostic:
+
+```sh
+node scripts/benchmark-coding-agent-memory.mjs \
+  --scenario scenarios/tool-results-auto-compaction.yaml \
+  --trace-gc --out-dir benchmark_results/gc-trace
+```
+
+Each Pi process writes `gc-trace.1.json` (and higher-numbered files if the log rotates) in its run directory. These are [Node trace events](https://nodejs.org/docs/latest-v22.x/api/tracing.html), written to disk so RPC stdout stays JSONL. Look for `MinorGC` and `MajorGC`: begin events (`ph: "B"`) include `args.usedHeapSizeBefore` and the reported reason (`args.type`); end events (`ph: "E"`) include `args.usedHeapSizeAfter`. Heap sizes are bytes. The trace also includes startup, shutdown, and other V8 activity.
+
+`manifest.json` lists `gcTrace.files` and `gcTrace.readyUs`. Compare `(event.ts - gcTrace.readyUs) / 1000` with `elapsedMs` in `checkpoints.jsonl` to locate collections between samples. Tracing adds overhead and can shift GC timing, so compare traced runs separately. If you also request `--snapshots`, the trace includes their forced collections.
 
 ## Heap snapshots
 

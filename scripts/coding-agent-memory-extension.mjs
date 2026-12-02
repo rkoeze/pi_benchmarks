@@ -14,7 +14,7 @@ export default async function memoryBenchmark(pi) {
     import(pathToFileURL(join(piRoot, "packages/ai/dist/index.js")).href),
     import(pathToFileURL(join(piRoot, "packages/coding-agent/dist/index.js")).href),
   ]);
-  const { scenario, snapshots } = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const { scenario, snapshots, gcTrace } = JSON.parse(readFileSync(manifestPath, "utf8"));
   const outDir = dirname(manifestPath);
   const faux = fauxProvider({ tokenSize: { min: 4, max: 4 } });
   const counts = {
@@ -110,11 +110,14 @@ export default async function memoryBenchmark(pi) {
   on("session_start", (_event, ctx) => {
     writer = openSync(join(outDir, "checkpoints.jsonl"), "wx");
     baseline = performance.now();
+    // Trace event timestamps use the hrtime clock, in microseconds.
+    const readyUs = gcTrace ? Number(process.hrtime.bigint() / 1_000n) : undefined;
     const measurement = sample();
     sessionId = ctx.sessionManager.getSessionId();
     // Use Pi's resolver rather than copying its token/retry/cache-warming defaults.
     const settings = SettingsManager.inMemory(pi.getSettings());
     runtime = { sessionId, model: ctx.model, activeTools: pi.getActiveTools().sort(), compactionSettings: settings.getCompactionSettings(ctx.model),
+      ...(gcTrace ? { gcTrace: { readyUs } } : {}),
       retrySettings: settings.getRetrySettings(), cacheWarming: settings.getCacheWarmingMode(),
       payloadGenerator: "sha256-seeded-xorshift32-printable-ascii-v1", streamChunkTokens: 4, cacheRetention: "none",
       timestampPolicy: "Wait for Date.now() to exceed the last compaction timestamp only on a reproduced boundary" };

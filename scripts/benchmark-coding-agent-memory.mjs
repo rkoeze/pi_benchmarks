@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One isolated Pi CLI process, driven over RPC; heap measurements live in the extension.
 import { spawn, execFileSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
@@ -167,7 +167,7 @@ function piHead(piRoot) {
   return execFileSync("git", ["-C", piRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 }
 
-async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), outDir, scenarioPath, scenario, snapshots }) {
+async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), outDir, scenarioPath, scenario, snapshots, traceGc }) {
   const cliPath = join(piRoot, "packages/coding-agent/dist/cli.js");
   check(existsSync(cliPath), "Build Pi first: cd vendor/pi && npm ci --ignore-scripts && npm run build");
   const requirePi = createRequire(join(piRoot, "package.json"));
@@ -175,7 +175,7 @@ async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), ou
   const manifest = {
     version: 1, scenarioPath, scenario, startedAt: new Date().toISOString(), nodeVersion: process.version,
     piVersion, piRevision,
-    cliPath, builtins, snapshots, success: false,
+    cliPath, builtins, snapshots, ...(traceGc ? { gcTrace: {} } : {}), success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
       toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt },
   };
@@ -190,8 +190,13 @@ async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), ou
     const tempDir = join(temporary, "tmp");
     for (const path of [home, workspace, agentDir, tempDir]) mkdirSync(path);
     writeFileSync(join(agentDir, "settings.json"), JSON.stringify({ compaction: { enabled: scenario.compaction.enabled } }));
+    // Node trace events go to a file; V8's --trace-gc would write into the RPC stdout stream.
+    const traceFlags = traceGc ? [
+      "--trace-events-enabled", "--trace-event-categories=v8",
+      "--trace-event-file-pattern=" + join(outDir, "gc-trace.${rotation}.json"),
+    ] : [];
     const args = [
-      ...(snapshots.length ? ["--expose-gc"] : []), cliPath, "--mode", "rpc", "--no-session",
+      ...(snapshots.length ? ["--expose-gc"] : []), ...traceFlags, cliPath, "--mode", "rpc", "--no-session",
       "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes", "--no-context-files",
       ...builtins.flatMap((name) => ["-e", `builtin:${name}`]),
       "-e", join(root, "scripts/coding-agent-memory-extension.mjs"), "--model", "faux/faux-1",
@@ -211,9 +216,17 @@ async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), ou
   } finally {
     try {
       if (existsSync(statePath)) Object.assign(manifest, JSON.parse(readFileSync(statePath, "utf8")));
+      if (traceGc) {
+        manifest.gcTrace.files = readdirSync(outDir).filter(name => /^gc-trace\.\d+\.json$/.test(name))
+          .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+      }
       check(manifest.finished && !manifest.failure, manifest.failure ?? "Worker did not finish");
       for (const [key, expected] of Object.entries(manifest.expected)) {
         check(manifest.counts[key] === expected, `Expected ${expected} ${key}, got ${manifest.counts[key]}`);
+      }
+      if (traceGc) {
+        check(manifest.gcTrace.files.length > 0, "Missing V8 trace output");
+        check(Number.isSafeInteger(manifest.gcTrace.readyUs), "Missing V8 trace clock baseline");
       }
     } catch (caught) {
       error ??= caught;
@@ -228,6 +241,7 @@ async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), ou
   const { prompts, turns, toolCalls, compactions } = manifest.counts;
   console.log(`${manifest.success ? "Completed" : "Failed"}: ${prompts} prompts, ${turns} turns, ` +
     `${toolCalls} tool calls, ${compactions} completed compactions\n${manifestPath}`);
+  for (const file of manifest.gcTrace?.files ?? []) console.log(join(outDir, file));
   if (error) throw error;
   try { console.log(writeMemoryReports(outDir).join("\n")); }
   catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
@@ -260,10 +274,11 @@ function buildRelease(piRoot, piVersion, revision, logPath) {
 async function main() {
   const { values } = parseArgs({ args: process.argv.slice(2), options: {
     scenario: { type: "string" }, "out-dir": { type: "string" }, snapshots: { type: "string" },
-    help: { type: "boolean", short: "h" },
+    "trace-gc": { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
     console.log("Usage: node scripts/benchmark-coding-agent-memory.mjs --scenario <file.yaml> [--out-dir <directory>]\n" +
+      "  --trace-gc   Write V8 GC trace events to gc-trace.*.json without forcing GC\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
       "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
       "Runs go in version-named folders under benchmark_results/ by default.");
@@ -275,7 +290,9 @@ async function main() {
   const scenario = { tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
   const resultsDir = values["out-dir"] === undefined ? join(root, "benchmark_results") : resolve(values["out-dir"]);
   const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
-  const options = { scenarioPath, scenario, snapshots };
+  const traceGc = values["trace-gc"] ?? false;
+  check(!traceGc || !/\$\{(?:pid|rotation)\}/.test(resultsDir), "GC trace output directory cannot contain ${pid} or ${rotation}");
+  const options = { scenarioPath, scenario, snapshots, traceGc };
   const versions = scenario.piVersions;
   if (versions === undefined) {
     const piRevision = piHead(vendoredPi);
