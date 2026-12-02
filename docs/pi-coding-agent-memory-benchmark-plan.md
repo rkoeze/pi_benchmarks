@@ -97,17 +97,19 @@ Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_bench
 
 ## GC tracing
 
-To see when and why V8 collects without forcing GC, run a separate diagnostic:
+Add `--trace-gc` to capture V8 collections in the same run as the heap checkpoints, without forcing GC:
 
 ```sh
 node scripts/benchmark-coding-agent-memory.mjs \
   --scenario scenarios/tool-results-auto-compaction.yaml \
-  --trace-gc --out-dir benchmark_results/gc-trace
+  --trace-gc
 ```
 
-Each Pi process writes `gc-trace.1.json` (and higher-numbered files if the log rotates) in its run directory. These are [Node trace events](https://nodejs.org/docs/latest-v22.x/api/tracing.html), written to disk so RPC stdout stays JSONL. Look for `MinorGC` and `MajorGC`: begin events (`ph: "B"`) include `args.usedHeapSizeBefore` and the reported reason (`args.type`); end events (`ph: "E"`) include `args.usedHeapSizeAfter`. Heap sizes are bytes. The trace also includes startup, shutdown, and other V8 activity.
+Each version uses its regular run directory (e.g. `benchmark_results/v1.7.0/`). `gc-trace.1.json` and any rotated trace files sit beside `checkpoints.jsonl`, `manifest.json`, and the reports. Repeat runs still get suffixed directories rather than overwriting results. These are [Node trace events](https://nodejs.org/docs/latest-v22.x/api/tracing.html), written to disk so RPC stdout stays JSONL. Look for `MinorGC` and `MajorGC`: begin events (`ph: "B"`) include `args.usedHeapSizeBefore` and the reported reason (`args.type`); end events (`ph: "E"`) include `args.usedHeapSizeAfter`. Heap sizes are bytes. The trace also includes startup, shutdown, and other V8 activity.
 
-`manifest.json` lists `gcTrace.files` and `gcTrace.readyUs`. Compare `(event.ts - gcTrace.readyUs) / 1000` with `elapsedMs` in `checkpoints.jsonl` to locate collections between samples. Tracing adds overhead and can shift GC timing, so compare traced runs separately. If you also request `--snapshots`, the trace includes their forced collections.
+The plotter pairs V8's begin/end events on Pi's JavaScript main thread and counts only collections completed wholly between ready and finish. It uses `gcTrace.readyUs` from `manifest.json` to convert V8 timestamps to checkpoint `elapsedMs` and places each collection at the turn of the next checkpoint. The SVG marks major collections in purple, separately from Pi compaction, and groups minor collections into turn intervals. The self-contained HTML includes both kinds' times, reported reasons, durations, and heap sizes before and after. Regenerate both from the same run directory as usual.
+
+Tracing adds overhead and can shift GC timing, so compare traced runs with other traced runs. If you also request `--snapshots`, the trace includes their forced collections.
 
 ## Heap snapshots
 
