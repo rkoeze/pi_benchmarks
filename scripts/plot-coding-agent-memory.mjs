@@ -35,7 +35,7 @@ ${rows.length ? `<div class="table-wrap"><table aria-labelledby="compactions"><t
 </html>\n`;
 }
 
-export function writeMemoryChart(dir, { html = false } = {}) {
+export function writeMemoryReports(dir, { htmlOnly = false } = {}) {
   const run = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   if (!run.success) throw new Error("Cannot chart an incomplete or failed run");
   const rows = readFileSync(join(dir, "checkpoints.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
@@ -80,11 +80,13 @@ export function writeMemoryChart(dir, { html = false } = {}) {
   });
   const metrics = [["READY", mib(first.heapBytes)], ["SAMPLED PEAK", mib(peak)], ["FINISH", mib(last.heapBytes)], ["COMPLETED COMPACTIONS", compactions.length]];
   const scenario = run.scenario.name ?? basename(run.scenarioPath);
+  const revision = run.piRevision.slice(0, 9);
+  const pi = run.piVersion ? `${run.piVersion} (${revision})` : revision;
   const chart = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="title desc">
 <title id="title">Pi heap usage by model turn</title><desc id="desc">Heap usage in MiB and active context messages on the same turn axis. Dashed markers show completed compactions.</desc>
 <style>text{font:15px system-ui,sans-serif;fill:#203748}.tick{font-size:12px;fill:#4a6070}.label{font-weight:650}.kicker{font-size:11px;font-weight:650;letter-spacing:1.1px;fill:#496577}.value{font-size:22px;font-weight:650}.guide{stroke:#a34c0b;stroke-dasharray:3 4;opacity:.6}.marker{fill:white;stroke:#a34c0b;stroke-width:2}</style>
 <rect width="1120" height="640" fill="#fbfcfd"/>
-${text(40, 33, "PI  /  MEMORY BENCHMARK", 'class="kicker"')}${text(1080, 33, `Pi ${run.piRevision.slice(0, 9)} · Node ${run.nodeVersion}`, 'text-anchor="end" class="tick"')}
+${text(40, 33, "PI  /  MEMORY BENCHMARK", 'class="kicker"')}${text(1080, 33, `Pi ${pi} · Node ${run.nodeVersion}`, 'text-anchor="end" class="tick"')}
 ${text(40, 73, "Heap usage over model turns", 'style="font-size:32px;font-weight:650"')}
 ${text(40, 101, `${scenario} · ${count(last.prompts, "prompt")} · ${count(last.turns, "turn")} · ${count(last.toolCalls, "tool call")}`)}
 <rect x="40" y="119" width="1040" height="65" rx="8" fill="#eaf2f5"/>
@@ -95,15 +97,18 @@ ${panel("Active context (messages)", "activeMessages", 1, 458, 550, "#10776d")}
 ${ticks.join("\n")}${text((left + right) / 2, 597, "Completed model turns", 'text-anchor="middle" class="label"')}
 ${text(40, 626, `Heap includes temporary allocations. ${run.snapshots.length ? "Snapshot run: GC was forced at selected checkpoints." : "No forced GC. Context compaction is not garbage collection."}`, 'class="tick"')}
 </svg>\n`;
-  const path = resolve(dir, html ? "memory.html" : "memory.svg");
-  writeFileSync(path, html ? htmlReport(scenario, chart, compactions) : chart);
-  return path;
+  const htmlPath = resolve(dir, "memory.html");
+  writeFileSync(htmlPath, htmlReport(scenario, chart, compactions));
+  if (htmlOnly) return [htmlPath];
+  const svgPath = resolve(dir, "memory.svg");
+  writeFileSync(svgPath, chart);
+  return [svgPath, htmlPath];
 }
 
 if (import.meta.main) {
   try {
     const { positionals, values } = parseArgs({ allowPositionals: true, options: { html: { type: "boolean" } } });
     if (positionals.length !== 1) throw new Error("Usage: node scripts/plot-coding-agent-memory.mjs [--html] <results-directory>");
-    console.log(writeMemoryChart(positionals[0], values));
+    console.log(writeMemoryReports(positionals[0], { htmlOnly: values.html }).join("\n"));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

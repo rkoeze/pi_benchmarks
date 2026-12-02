@@ -3,13 +3,17 @@ import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout, setImmediate } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
 import { writeHeapSnapshot } from "node:v8";
-import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "../vendor/pi/packages/ai/dist/index.js";
-import { estimateTokens, SettingsManager } from "../vendor/pi/packages/coding-agent/dist/index.js";
 import { payload } from "./coding-agent-memory-payload.mjs";
 
-export default function memoryBenchmark(pi) {
-  const { PI_MEMORY_BENCHMARK_MANIFEST: manifestPath, PI_MEMORY_BENCHMARK_STATE: statePath } = process.env;
+export default async function memoryBenchmark(pi) {
+  const { PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath,
+    PI_MEMORY_BENCHMARK_STATE: statePath } = process.env;
+  const [{ fauxAssistantMessage, fauxProvider, fauxToolCall }, { estimateTokens, SettingsManager }] = await Promise.all([
+    import(pathToFileURL(join(piRoot, "packages/ai/dist/index.js")).href),
+    import(pathToFileURL(join(piRoot, "packages/coding-agent/dist/index.js")).href),
+  ]);
   const { scenario, snapshots } = JSON.parse(readFileSync(manifestPath, "utf8"));
   const outDir = dirname(manifestPath);
   const faux = fauxProvider({ tokenSize: { min: 4, max: 4 } });

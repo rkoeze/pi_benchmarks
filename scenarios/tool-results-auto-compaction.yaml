@@ -1,5 +1,6 @@
 version: 1
 name: tool-results-auto-compaction
+piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0]
 promptCount: 500
 toolCallsPerPrompt: 1
 seed: 42

@@ -1,2 +1,3 @@
 benchmark-results/
+benchmark_results/
 *.heapsnapshot

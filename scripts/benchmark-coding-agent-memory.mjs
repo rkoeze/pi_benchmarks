@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // One isolated Pi CLI process, driven over RPC; heap measurements live in the extension.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { payload } from "./coding-agent-memory-payload.mjs";
-import { writeMemoryChart } from "./plot-coding-agent-memory.mjs";
+import { writeMemoryReports } from "./plot-coding-agent-memory.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const piRoot = join(root, "vendor/pi");
-const requirePi = createRequire(join(piRoot, "package.json"));
+const vendoredPi = join(root, "vendor/pi");
+const requireVendoredPi = createRequire(join(vendoredPi, "package.json"));
 const builtins = ["llama.cpp", "codemode", "tool-search", "mcp"];
 
 function check(condition, message) {
@@ -35,7 +35,7 @@ function parseSnapshotSelectors(value, promptCount) {
   return selectors;
 }
 
-async function runRpcScenario(args, options, manifest) {
+async function runRpcScenario(args, options, manifest, requirePi) {
   const { attachJsonlLineReader, serializeJsonLine } = requirePi("./packages/coding-agent/dist/modes/rpc/jsonl.js");
   const child = spawn(process.execPath, args, { ...options, stdio: ["pipe", "pipe", "inherit"] });
   const { scenario, snapshots } = manifest;
@@ -152,30 +152,29 @@ async function runRpcScenario(args, options, manifest) {
   check(manifest.exit.code === 0 && !manifest.exit.signal, `Pi failed to exit cleanly: ${JSON.stringify(manifest.exit)}`);
 }
 
-async function main() {
-  const { values } = parseArgs({ args: process.argv.slice(2), options: {
-    scenario: { type: "string" }, "out-dir": { type: "string" }, snapshots: { type: "string" },
-    help: { type: "boolean", short: "h" },
-  } });
-  if (values.help) {
-    console.log("Usage: node scripts/benchmark-coding-agent-memory.mjs --scenario <file.yaml> --out-dir <directory>\n" +
-      "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
-      "Requires a built vendor/pi checkout. The output directory must be new or empty.");
-    return;
+function createRunDirectory(resultsDir, name) {
+  mkdirSync(resultsDir, { recursive: true });
+  for (let n = 1; ; n++) {
+    const outDir = join(resultsDir, n === 1 ? name : `${name}-run-${n}`);
+    try {
+      mkdirSync(outDir);
+      return outDir;
+    } catch (error) { if (error.code !== "EEXIST") throw error; }
   }
-  check(values.scenario && values["out-dir"], "--scenario and --out-dir are required");
-  const scenarioPath = resolve(values.scenario);
-  const scenario = { tools: {}, toolCalls: [], ...requirePi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
-  const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
+}
+
+function piHead(piRoot) {
+  return execFileSync("git", ["-C", piRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+}
+
+async function runBenchmark({ piRoot, piVersion, piRevision = piHead(piRoot), outDir, scenarioPath, scenario, snapshots }) {
   const cliPath = join(piRoot, "packages/coding-agent/dist/cli.js");
   check(existsSync(cliPath), "Build Pi first: cd vendor/pi && npm ci --ignore-scripts && npm run build");
-  const outDir = resolve(values["out-dir"]);
-  mkdirSync(outDir, { recursive: true });
-  check(readdirSync(outDir).length === 0, `Output directory must be empty: ${outDir}`);
+  const requirePi = createRequire(join(piRoot, "package.json"));
   const manifestPath = join(outDir, "manifest.json");
   const manifest = {
     version: 1, scenarioPath, scenario, startedAt: new Date().toISOString(), nodeVersion: process.version,
-    piRevision: execFileSync("git", ["-C", piRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    piVersion, piRevision,
     cliPath, builtins, snapshots, success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
       toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt },
@@ -203,10 +202,10 @@ async function main() {
       HOME: home, USERPROFILE: home, TMPDIR: tempDir, TMP: tempDir, TEMP: tempDir,
       XDG_CONFIG_HOME: join(home, ".config"), XDG_CACHE_HOME: join(home, ".cache"),
       PI_CODING_AGENT_DIR: agentDir, PI_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1",
-      PI_MEMORY_BENCHMARK_MANIFEST: manifestPath, PI_MEMORY_BENCHMARK_STATE: statePath,
+      PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath, PI_MEMORY_BENCHMARK_STATE: statePath,
     };
     for (const key of ["SystemRoot", "WINDIR"]) if (process.env[key]) env[key] = process.env[key];
-    await runRpcScenario(args, { cwd: workspace, env }, manifest);
+    await runRpcScenario(args, { cwd: workspace, env }, manifest, requirePi);
   } catch (caught) {
     error = caught;
   } finally {
@@ -230,8 +229,80 @@ async function main() {
   console.log(`${manifest.success ? "Completed" : "Failed"}: ${prompts} prompts, ${turns} turns, ` +
     `${toolCalls} tool calls, ${compactions} completed compactions\n${manifestPath}`);
   if (error) throw error;
-  try { console.log(writeMemoryChart(outDir)); }
-  catch (plotError) { console.warn(`Benchmark completed, but chart generation failed: ${plotError.message}`); }
+  try { console.log(writeMemoryReports(outDir).join("\n")); }
+  catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
+}
+
+function releaseRevisions(versions) {
+  const git = (args, options) => execFileSync("git", ["-C", vendoredPi, ...args], options);
+  const installed = new Set(git(["tag", "--list", ...versions], { encoding: "utf8" }).trim().split("\n"));
+  const missing = versions.filter(version => !installed.has(version));
+  if (missing.length) {
+    git(["fetch", "--no-tags", "origin", ...missing.map(version => `refs/tags/${version}:refs/tags/${version}`)], { stdio: "inherit" });
+  }
+  return versions.map(version => [version, git(["rev-parse", "--verify", `refs/tags/${version}^{commit}`], { encoding: "utf8" }).trim()]);
+}
+
+function buildRelease(piRoot, piVersion, revision, logPath) {
+  const log = openSync(logPath, "wx");
+  const stdio = ["ignore", log, log];
+  try {
+    writeFileSync(log, `Pi ${piVersion} (${revision})\n`);
+    execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", vendoredPi, piRoot], { stdio });
+    execFileSync("git", ["checkout", "--quiet", "--detach", revision], { cwd: piRoot, stdio });
+    execFileSync("npm", ["ci", "--ignore-scripts", "--no-fund", "--no-audit"], { cwd: piRoot, stdio });
+    execFileSync("npm", ["run", "build"], { cwd: piRoot, stdio });
+  } catch (error) {
+    throw new Error(`${error.message}; see ${logPath}`, { cause: error });
+  } finally { closeSync(log); }
+}
+
+async function main() {
+  const { values } = parseArgs({ args: process.argv.slice(2), options: {
+    scenario: { type: "string" }, "out-dir": { type: "string" }, snapshots: { type: "string" },
+    help: { type: "boolean", short: "h" },
+  } });
+  if (values.help) {
+    console.log("Usage: node scripts/benchmark-coding-agent-memory.mjs --scenario <file.yaml> [--out-dir <directory>]\n" +
+      "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
+      "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
+      "Runs go in version-named folders under benchmark_results/ by default.");
+    return;
+  }
+  check(values.scenario, "--scenario is required");
+  check(values["out-dir"] !== "", "--out-dir must not be empty");
+  const scenarioPath = resolve(values.scenario);
+  const scenario = { tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
+  const resultsDir = values["out-dir"] === undefined ? join(root, "benchmark_results") : resolve(values["out-dir"]);
+  const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
+  const options = { scenarioPath, scenario, snapshots };
+  const versions = scenario.piVersions;
+  if (versions === undefined) {
+    const piRevision = piHead(vendoredPi);
+    const { version } = requireVendoredPi("./packages/coding-agent/package.json");
+    const versionLabel = typeof version === "string" && /^[0-9A-Za-z.+-]+$/.test(version) ? `v${version}` : "pi";
+    const outDir = createRunDirectory(resultsDir, `${versionLabel}-${piRevision.slice(0, 9)}`);
+    await runBenchmark({ ...options, piRoot: vendoredPi, piRevision, outDir });
+    return;
+  }
+  check(Array.isArray(versions) && versions.length > 0 && versions.every(version =>
+    typeof version === "string" && /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)),
+    "piVersions must be a non-empty list of stable release tags (e.g. v1.7.0)");
+  check(new Set(versions).size === versions.length, "Duplicate tag in piVersions");
+  const failures = [];
+  for (const [piVersion, revision] of releaseRevisions(versions)) {
+    const outDir = createRunDirectory(resultsDir, piVersion);
+    const piRoot = mkdtempSync(join(tmpdir(), "pi-benchmark-build-"));
+    console.log(`Benchmarking ${piVersion} (${revision.slice(0, 9)}) in ${outDir}`);
+    try {
+      buildRelease(piRoot, piVersion, revision, join(outDir, "build.log"));
+      await runBenchmark({ ...options, piRoot, piVersion, outDir });
+    } catch (error) {
+      failures.push(piVersion);
+      console.error(`${piVersion}: ${error.message}`);
+    } finally { rmSync(piRoot, { recursive: true, force: true }); }
+  }
+  check(failures.length === 0, `Failed Pi versions: ${failures.join(", ")}`);
 }
 
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });
