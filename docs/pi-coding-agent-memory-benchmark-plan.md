@@ -2,8 +2,6 @@
 
 Run hundreds or thousands of model turns in one Pi coding-agent session. Use a YAML scenario to drive a fake streaming model and canned tools through Pi’s normal session and compaction paths. Record one small heap checkpoint per completed model turn and two per compaction. Use heap snapshots to investigate growth that repeats across runs.
 
-For measurements outside the model-turn fixture (TUI paste/undo, file edits, HTML export, and multi-block summaries), see the [memory survey](pi-memory-survey.md).
-
 ## Implementation scope
 
 The [runner](../scripts/benchmark-coding-agent-memory.mjs) drives one Pi process per invocation. The [extension](../scripts/coding-agent-memory-extension.mjs) measures the workload inside Pi. Both use the same [seeded payload generator](../scripts/coding-agent-memory-payload.mjs); a separate [plotter](../scripts/plot-coding-agent-memory.mjs) reads the saved results. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks rather than modifying Pi.
