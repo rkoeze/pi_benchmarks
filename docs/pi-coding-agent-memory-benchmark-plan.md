@@ -37,7 +37,7 @@ Runs go directly under `benchmark_results/` in folders named after the Pi releas
 version: 1
 name: tool-results-auto-compaction
 piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0]
-promptCount: 500
+promptCount: 2000
 toolCallsPerPrompt: 1
 seed: 42
 
@@ -63,7 +63,7 @@ compaction:
 
 - `piVersions` is an optional nonempty list of distinct stable release tags. The example selects the first release of each of five minor lines (`v1.3.0` through `v1.7.0`); use exact patch tags if you want different releases.
 - `promptCount` sets the number of user prompts. `toolCallsPerPrompt` sets how many tool calls Pi processes before the final text response to each prompt. Start at the first `toolCalls` template for each prompt and cycle through the list in order until the configured count is reached. Set `toolCallsPerPrompt: 0` for a text-only workload, with `toolCalls` and `tools` optional in that case.
-- The expected totals are `promptCount × toolCallsPerPrompt` tool calls and `promptCount × (toolCallsPerPrompt + 1)` completed conversation model turns. The example runs 500 prompts, 500 tool calls, and 1,000 model turns. Changing `toolCallsPerPrompt` to `3` gives 1,500 tool calls and 2,000 model turns with the same 500 prompts. Pi determines when to compact.
+- The expected totals are `promptCount × toolCallsPerPrompt` tool calls and `promptCount × (toolCallsPerPrompt + 1)` completed conversation model turns. The example runs 2,000 prompts, 2,000 tool calls, and 4,000 model turns. Changing `toolCallsPerPrompt` to `3` gives 6,000 tool calls and 8,000 model turns with the same 2,000 prompts. Pi determines when to compact.
 - Treat fixtures as trusted data. Parse them with the pinned Pi checkout’s `yaml` dependency, without a separate schema validator. Default omitted `tools` and `toolCalls` to `{}` and `[]`. `stringArgs` defines the Pi tool’s parameters; `{{compaction}}` in summary text expands to the 1-based compaction ordinal.
 - Generate each user prompt, final reply, tool-call string argument, and tool result as printable ASCII of exactly the configured byte length. For a tool argument, `bytes` measures the value alone before Pi wraps it in the structured call. Seed each payload by scenario seed, payload kind, 1-based prompt or session-wide call ordinal, and argument name where applicable. The runner generates each prompt just before sending it over RPC; the extension generates replies, arguments, call IDs, and results on demand. Canned tools return Pi text content and perform no file, shell, or network operations.
 
@@ -97,10 +97,10 @@ Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_bench
 
 ## Heap snapshots
 
-To compare live objects early and late in the fixture, repeat it with `--snapshots compaction:1,compaction:11`. Selectors are `ready`, `prompt:N`, `compaction:N`, and `end`. A `compaction:N` snapshot is taken after the prompt containing that compaction settles, not inside compaction. A requested selector that is never reached fails the run.
+To compare live objects after the first compaction and at the end of the fixture, repeat it with `--snapshots compaction:1,end`. Selectors are `ready`, `prompt:N`, `compaction:N`, and `end`. A `compaction:N` snapshot is taken after the prompt containing that compaction settles, not inside compaction. A requested selector that is never reached fails the run.
 
 Only snapshot runs enable `--expose-gc` in the Pi child. At each selected point the runner sends an extension command over RPC and waits for it to finish. The child waits for idle, yields to the event loop, forces GC, and writes a `.heapsnapshot` with `node:v8.writeHeapSnapshot()`. Its `.heapsnapshot.json` sidecar records the prompt, turn, and compaction ordinals. Snapshot runs still write `checkpoints.jsonl`, but collecting garbage and writing snapshots affect both heap usage and timing. [RPC command handling](../vendor/pi/packages/coding-agent/docs/rpc.md#L58) · [Pi’s retained-heap helper](../vendor/pi/packages/durable/test/heap-retained.ts)
 
 ## Acceptance
 
-Run the example fixture in a fresh Pi CLI process in RPC mode for each version. For each run, Pi must exit cleanly, `checkpoints.jsonl` must reach `finished`, and `manifest.json` must report success with 500 settled prompts, 1,000 completed turns, and 500 tool calls. Report rendering failures produce a warning without invalidating the measurements.
+Run the example fixture in a fresh Pi CLI process in RPC mode for each version. For each run, Pi must exit cleanly, `checkpoints.jsonl` must reach `finished`, and `manifest.json` must report success with 2,000 settled prompts, 4,000 completed turns, and 2,000 tool calls. Report rendering failures produce a warning without invalidating the measurements.
