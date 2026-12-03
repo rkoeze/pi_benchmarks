@@ -4,7 +4,7 @@ Run hundreds or thousands of model turns in one Pi coding-agent session. Use a Y
 
 ## Implementation scope
 
-The [runner](../scripts/benchmark-coding-agent-memory.mjs) drives one Pi process per tested release, with the same fixture for each. The [extension](../scripts/coding-agent-memory-extension.mjs) measures the workload inside Pi. Both use the same [seeded payload generator](../scripts/coding-agent-memory-payload.mjs); a separate [plotter](../scripts/plot-coding-agent-memory.mjs) reads the saved results. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks rather than modifying Pi.
+The [memory runner](../scripts/benchmark-coding-agent-memory.mjs) uses the [shared RPC driver](../scripts/coding-agent-benchmark.mjs) to drive one Pi process per tested release, with the same [workload fixture](../scripts/coding-agent-benchmark-fixture.mjs) for each. The [memory extension](../scripts/coding-agent-memory-extension.mjs) measures that workload inside Pi. To compare speed without heap instrumentation, use the [separate timing benchmark](pi-coding-agent-timing-benchmark.md). Both use the same [seeded payload generator](../scripts/coding-agent-memory-payload.mjs); a separate [plotter](../scripts/plot-coding-agent-memory.mjs) reads the saved results. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks rather than modifying Pi.
 
 ## Runner
 
