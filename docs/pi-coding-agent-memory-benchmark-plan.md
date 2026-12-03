@@ -93,7 +93,7 @@ After each successful run, the runner writes `memory.svg` and a self-contained `
 
 Only publish selected runs. `benchmark_results/` is ignored by default; to keep a report in Git, explicitly stage its `memory.html` and `memory.svg` with `git add -f`. Keep manifests, raw checkpoints, build logs, GC traces, and heap snapshots local.
 
-Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki). In the `pi_benchmarks.wiki.git` checkout, put the SVG in a unique run folder under `images/` and embed it on the report page with a relative link, such as `![Heap and active context by model turn](images/<run>/memory.svg)`. Copy the completed compactions table from `memory.html` into the wiki page as Markdown. Keep the wiki homepage as a single link to the heap usage reports.
+Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki). In the `pi_benchmarks.wiki.git` checkout, put the SVG in a unique run folder under `images/` and embed it on the report page with a relative link, such as `![Heap and active context by model turn](images/<run>/memory.svg)`. Copy the completed compactions table from `memory.html` into the wiki page as Markdown. Keep separate links on the wiki homepage for the heap usage reports and the RPC timing comparison.
 
 ## GC tracing
 
