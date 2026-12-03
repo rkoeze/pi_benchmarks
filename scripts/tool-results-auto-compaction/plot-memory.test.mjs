@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { readGcCollections } from "./coding-agent-memory-gc.mjs";
-import { writeMemoryReports } from "./plot-coding-agent-memory.mjs";
+import { readGcCollections } from "./gc.mjs";
+import { writeMemoryReports } from "./plot-memory.mjs";
 
 const MiB = 2 ** 20;
 const readyUs = 1_000_000;

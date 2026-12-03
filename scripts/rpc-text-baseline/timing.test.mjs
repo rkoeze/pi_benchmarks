@@ -4,8 +4,11 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { loadScenario, root } from "./coding-agent-benchmark.mjs";
-import { comparisonReport, roundOrder, summarizeTiming } from "./coding-agent-timing.mjs";
+import { loadScenario, root, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
+import { comparisonReport, roundOrder, summarizeTiming } from "./timing.mjs";
+
+const timingRunner = join(import.meta.dirname, "run.mjs");
+const memoryRunner = join(root, "scripts/tool-results-auto-compaction/run.mjs");
 
 test("latency uses prompt order for quarters and wall time, not summed latency, for throughput", () => {
   const promptMs = [20, 10, 12, 14, 16, 18, 24, 22];
@@ -32,26 +35,61 @@ test("rotates versions and reports median session time, spread and change agains
 test("timing CLI rejects profiling options and invalid trial counts", () => {
   for (const [args, message] of [[["--trace-gc"], /Unknown option/], [["--snapshots", "end"], /Unknown option/],
     [["--runs", "0"], /positive integer/]]) {
-    const result = spawnSync(process.execPath, [join(root, "scripts/benchmark-coding-agent-timing.mjs"), ...args], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [timingRunner, ...args], { encoding: "utf8" });
     assert.equal(result.status, 1);
     assert.match(result.stderr, message);
   }
 });
 
+test("result names stay within the results root", () => {
+  assert.equal(scenarioResultsDir({ name: "custom" }), join(root, "benchmark_results/custom"));
+  for (const name of ["", ".", "..", "../escape", "two/levels"]) {
+    assert.throws(() => scenarioResultsDir({ name }), /scenario.name/);
+  }
+});
+
+function launch(runner, scenarioPath, outDir, ...args) {
+  execFileSync(process.execPath, [runner,
+    "--scenario", scenarioPath, "--out-dir", outDir, ...args], { timeout: 30_000 });
+}
+
 const built = existsSync(join(root, "vendor/pi/packages/coding-agent/dist/cli.js"));
+test("the RPC text scenario controls repetitions without tools or compactions", { skip: !built }, t => {
+  const dir = mkdtempSync(join(tmpdir(), "pi-text-timing-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const filename = "rpc-text-baseline.yaml";
+  const scenario = loadScenario(join(root, "scenarios", filename));
+  delete scenario.piVersions; // Exercise the fixture without building or fetching any tags.
+  scenario.runs = 2;
+  const path = join(dir, filename);
+  writeFileSync(path, JSON.stringify(scenario));
+  launch(timingRunner, path, dir);
+  const suite = join(dir, "rpc-text-baseline/timing");
+  const version = readdirSync(suite).find(name => name.startsWith("v"));
+  const trials = readdirSync(join(suite, version)).sort();
+  assert.deepEqual(trials, ["run-1", "run-2"]);
+  for (const trial of trials) {
+    const manifest = JSON.parse(readFileSync(join(suite, version, trial, "manifest.json"), "utf8"));
+    assert.equal(manifest.success, true);
+    assert.deepEqual(manifest.counts, { prompts: scenario.promptCount, turns: scenario.promptCount, toolCalls: 0, compactions: 0 });
+  }
+  launch(timingRunner, path, dir, "--runs", "1");
+  assert.ok(existsSync(join(dir, "rpc-text-baseline/timing-run-2/summary.md")));
+});
+
 test("timing and memory drivers complete the same compacting workload with separate artifacts", { skip: !built }, t => {
   const dir = mkdtempSync(join(tmpdir(), "pi-timing-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scenario = loadScenario(join(root, "scenarios/tool-results-auto-compaction.yaml"));
   delete scenario.piVersions; // Only use the built checkout. Never fetch/build releases in tests.
   scenario.promptCount = 60;
+  scenario.runs = 1; // An explicit --runs still takes precedence.
   const path = join(dir, "smoke.yaml");
   writeFileSync(path, JSON.stringify(scenario));
   const readJson = path => JSON.parse(readFileSync(path, "utf8"));
-  const launch = (mode, ...args) => execFileSync(process.execPath, [join(root, `scripts/benchmark-coding-agent-${mode}.mjs`),
-    "--scenario", path, "--out-dir", join(dir, mode), ...args], { timeout: 30_000 });
-  launch("timing", "--runs", "2");
-  const suite = join(dir, "timing/smoke");
+  // Both runners use the YAML name, not the smoke.yaml filename or the runner's own directory.
+  launch(timingRunner, path, dir, "--runs", "2");
+  const suite = join(dir, "tool-results-auto-compaction/timing");
   const version = readdirSync(suite).find(name => name.startsWith("v"));
   assert.ok(existsSync(join(suite, "summary.md")));
   for (const run of ["run-1", "run-2"]) {
@@ -69,8 +107,8 @@ test("timing and memory drivers complete the same compacting workload with separ
     assert.ok(timing.elapsedMs >= timing.promptMs.reduce((a, b) => a + b, 0));
     assert.deepEqual(m.timing, summarizeTiming(timing, 120));
   }
-  launch("memory", "--trace-gc");
-  const memory = join(dir, "memory", version);
+  launch(memoryRunner, path, dir, "--trace-gc");
+  const memory = join(dir, "tool-results-auto-compaction/memory", version);
   const m = readJson(join(memory, "manifest.json"));
   assert.equal(m.success, true);
   assert.equal(m.counts.compactions, 1);

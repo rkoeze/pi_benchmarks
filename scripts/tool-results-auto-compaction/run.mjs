@@ -3,7 +3,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark } from "./coding-agent-benchmark.mjs";
+import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
+import { writeMemoryReports } from "./plot-memory.mjs";
+
+const defaultScenario = "scenarios/tool-results-auto-compaction.yaml";
 
 // Parse the --snapshots list of idle checkpoints, e.g. ready,prompt:10,end.
 function parseSnapshotSelectors(value, promptCount) {
@@ -27,22 +30,22 @@ async function main() {
     "trace-gc": { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
-    console.log("Usage: node scripts/benchmark-coding-agent-memory.mjs --scenario <file.yaml> [--out-dir <directory>]\n" +
+    console.log("Usage: node scripts/tool-results-auto-compaction/run.mjs [--scenario <file.yaml>] [--out-dir <results-root>]\n" +
+      `Default scenario: ${defaultScenario}.\n` +
       "  --trace-gc   Write V8 GC trace events to gc-trace.*.json without forcing GC\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
       "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
-      "Runs go in version-named folders under benchmark_results/ by default.");
+      "Runs go in version-named folders under <results-root>/<scenario-name>/memory/.");
     return;
   }
-  check(values.scenario, "--scenario is required");
   check(values["out-dir"] !== "", "--out-dir must not be empty");
-  const scenarioPath = resolve(values.scenario);
+  const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
   const scenario = loadScenario(scenarioPath);
-  const resultsDir = values["out-dir"] === undefined ? join(root, "benchmark_results") : resolve(values["out-dir"]);
+  const resultsDir = join(scenarioResultsDir(scenario, values["out-dir"]), "memory");
   const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
   const traceGc = values["trace-gc"] ?? false;
   check(!traceGc || !/\$\{(?:pid|rotation)\}/.test(resultsDir), "GC trace output directory cannot contain ${pid} or ${rotation}");
-  const options = { scenarioPath, scenario, snapshots, traceGc };
+  const options = { scenarioPath, scenario, snapshots, traceGc, extensionPath: join(import.meta.dirname, "memory-extension.mjs") };
   const failures = [];
   for (const { label, piVersion, piRevision, piRoot: checkout } of piTargets(scenario)) {
     const outDir = createRunDirectory(resultsDir, label);
@@ -51,6 +54,8 @@ async function main() {
     try {
       if (!checkout) buildRelease(piRoot, piVersion, piRevision, join(outDir, "build.log"));
       await runBenchmark({ ...options, piRoot, piVersion, piRevision, outDir });
+      try { console.log(writeMemoryReports(outDir).join("\n")); }
+      catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
     } catch (error) {
       failures.push(label);
       console.error(`${label}: ${error.message}`);

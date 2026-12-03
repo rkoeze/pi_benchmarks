@@ -3,12 +3,10 @@ import { spawn, execFileSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
-import { summarizeTiming } from "./coding-agent-timing.mjs";
-import { payload } from "./coding-agent-memory-payload.mjs";
-import { writeMemoryReports } from "./plot-coding-agent-memory.mjs";
+import { payload } from "./coding-agent-benchmark-payload.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const vendoredPi = join(root, "vendor/pi");
@@ -20,7 +18,15 @@ export function check(condition, message) {
 }
 
 export function loadScenario(scenarioPath) {
-  return { tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
+  const name = basename(scenarioPath, extname(scenarioPath));
+  return { name, tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
+}
+
+// The workload, not the choice of runner, owns the result directory.
+export function scenarioResultsDir({ name }, outputRoot = join(root, "benchmark_results")) {
+  check(typeof name === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name),
+    "scenario.name must be a directory-safe identifier (letters, digits, '.', '_' or '-')");
+  return resolve(outputRoot, name);
 }
 
 async function runRpcScenario(args, options, manifest, requireClient) {
@@ -184,7 +190,7 @@ function piHead(piRoot) {
   return execFileSync("git", ["-C", piRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 }
 
-export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scenarioPath, scenario,
+export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scenarioPath, scenario, extensionPath, summarizeTiming,
   measurement = "memory", snapshots = [], traceGc = false, rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
   const timingOnly = measurement === "timing";
   check(!timingOnly || (!snapshots.length && !traceGc), "Timing runs cannot collect heap profiles");
@@ -219,7 +225,7 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
       ...(snapshots.length ? ["--expose-gc"] : []), ...traceFlags, cliPath, "--mode", "rpc", "--no-session",
       "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes", "--no-context-files",
       ...builtins.flatMap((name) => ["-e", `builtin:${name}`]),
-      "-e", join(root, "scripts", timingOnly ? "coding-agent-benchmark-fixture.mjs" : "coding-agent-memory-extension.mjs"),
+      "-e", extensionPath,
       "--model", "faux/faux-1",
       ...(scenario.toolCallsPerPrompt ? ["--tools", Object.keys(scenario.tools).join(",")] : ["--no-tools"]),
     ];
@@ -268,10 +274,6 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
     `${toolCalls} tool calls, ${compactions} completed compactions\n${manifestPath}`);
   for (const file of manifest.gcTrace?.files ?? []) console.log(join(outDir, file));
   if (error) throw error;
-  if (!timingOnly) {
-    try { console.log(writeMemoryReports(outDir).join("\n")); }
-    catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
-  }
   return manifest;
 }
 

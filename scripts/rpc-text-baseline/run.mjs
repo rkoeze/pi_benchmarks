@@ -1,31 +1,39 @@
 #!/usr/bin/env node
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, extname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark } from "./coding-agent-benchmark.mjs";
-import { comparisonReport, roundOrder } from "./coding-agent-timing.mjs";
+import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
+import { comparisonReport, roundOrder, summarizeTiming } from "./timing.mjs";
+
+const defaultScenario = "scenarios/rpc-text-baseline.yaml";
+
+function positiveRunCount(value, source) {
+  check(Number.isSafeInteger(value) && value > 0, `${source} must be a positive integer`);
+  return value;
+}
 
 async function main() {
   const { values } = parseArgs({ options: {
-    scenario: { type: "string" }, "out-dir": { type: "string" }, runs: { type: "string", default: "5" },
+    scenario: { type: "string" }, "out-dir": { type: "string" }, runs: { type: "string" },
     help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
-    console.log("Usage: node scripts/benchmark-coding-agent-timing.mjs [--scenario <file.yaml>] [--runs N] [--out-dir <parent>]\n" +
-      "Time Pi RPC prompts without heap instrumentation. Defaults: tool-results-auto-compaction.yaml,\n" +
-      "5 fresh sessions per version, results under benchmark_results/timing/.");
+    console.log("Usage: node scripts/rpc-text-baseline/run.mjs [--scenario <file.yaml>] [--runs N] [--out-dir <results-root>]\n" +
+      `Default scenario: ${defaultScenario}. Results go under <results-root>/<scenario-name>/timing/.\n` +
+      "--runs overrides the scenario's runs (fresh sessions per version; 5 if omitted).");
     return;
   }
-  const runs = Number(values.runs);
-  check(Number.isSafeInteger(runs) && runs >= 1, "--runs must be a positive integer");
+  const cliRuns = values.runs === undefined ? undefined : positiveRunCount(Number(values.runs), "--runs");
   check(values["out-dir"] !== "", "--out-dir must not be empty");
-  const scenarioPath = resolve(values.scenario ?? join(root, "scenarios/tool-results-auto-compaction.yaml"));
+  const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
   const scenario = loadScenario(scenarioPath);
+  const { runs: scenarioRuns = 5 } = scenario;
+  const runs = cliRuns ?? positiveRunCount(scenarioRuns, "scenario.runs");
   check(Number.isSafeInteger(scenario.promptCount) && scenario.promptCount > 0, "promptCount must be a positive integer");
+  const resultsDir = scenarioResultsDir(scenario, values["out-dir"]);
   const targets = piTargets(scenario);
-  const resultsDir = resolve(values["out-dir"] ?? join(root, "benchmark_results/timing"));
-  const suiteDir = createRunDirectory(resultsDir, basename(scenarioPath, extname(scenarioPath)));
+  const suiteDir = createRunDirectory(resultsDir, "timing");
   const builds = mkdtempSync(join(tmpdir(), "pi-timing-builds-"));
   try {
     // Finish all builds before taking measurements; reuse the builds, never the Pi process/session.
@@ -46,7 +54,8 @@ async function main() {
         const outDir = join(suiteDir, target.label, `run-${round + 1}`);
         mkdirSync(outDir);
         console.log(`Timing ${target.label}, round ${round + 1}/${runs}`);
-        const { timing } = await runBenchmark({ ...target, ...rpcClient, scenarioPath, scenario, outDir, measurement: "timing" });
+        const { timing } = await runBenchmark({ ...target, ...rpcClient, scenarioPath, scenario, outDir, measurement: "timing",
+          extensionPath: join(root, "scripts/coding-agent-benchmark-fixture.mjs"), summarizeTiming });
         groups.get(target.label).push(timing);
       }
     }

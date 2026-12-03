@@ -5,7 +5,7 @@ import { performance } from "node:perf_hooks";
 import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { writeHeapSnapshot } from "node:v8";
-import { registerFixture } from "./coding-agent-benchmark-fixture.mjs";
+import { registerFixture } from "../coding-agent-benchmark-fixture.mjs";
 
 export default async function memoryBenchmark(pi) {
   const { PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath,

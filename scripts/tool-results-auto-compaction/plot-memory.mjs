@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { readGcCollections } from "./coding-agent-memory-gc.mjs";
+import { readGcCollections } from "./gc.mjs";
 
 const MiB = 2 ** 20;
 const mib = (bytes) => `${(bytes / MiB).toFixed(1)} MiB`;
@@ -159,7 +159,7 @@ ${text(40, 626 + axisOffset, `Heap includes temporary allocations. ${run.snapsho
 if (import.meta.main) {
   try {
     const { positionals, values } = parseArgs({ allowPositionals: true, options: { html: { type: "boolean" } } });
-    if (positionals.length !== 1) throw new Error("Usage: node scripts/plot-coding-agent-memory.mjs [--html] <results-directory>");
+    if (positionals.length !== 1) throw new Error("Usage: node scripts/tool-results-auto-compaction/plot-memory.mjs [--html] <results-directory>");
     console.log(writeMemoryReports(positionals[0], { htmlOnly: values.html }).join("\n"));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

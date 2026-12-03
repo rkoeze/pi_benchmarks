@@ -1,22 +1,24 @@
 # Comparing Pi RPC speed across releases
 
-[Published v1.3.0–v1.7.0 comparison (wiki)](https://github.com/rkoeze/pi_benchmarks/wiki/Pi-RPC-Timing-Comparison) · [Recorded timing summary](../benchmark_results/timing/tool-results-auto-compaction/summary.md)
+[Published v1.3.0–v1.7.0 tool/compaction timing comparison (wiki)](https://github.com/rkoeze/pi_benchmarks/wiki/Pi-RPC-Timing-Comparison) · [Recorded timing summary](../benchmark_results/tool-results-auto-compaction/timing/summary.md)
 
 Run this on a quiet machine from the repository root:
 
 ```sh
 git submodule update --init vendor/pi
 (cd vendor/pi && npm ci --ignore-scripts)
-node scripts/benchmark-coding-agent-timing.mjs
+node scripts/rpc-text-baseline/run.mjs
 ```
 
-The [timing runner](../scripts/benchmark-coding-agent-timing.mjs) reuses the [memory benchmark's scenario](../scenarios/tool-results-auto-compaction.yaml) rather than maintaining two copies of the workload. Each session sends 2,000 prompts with one 8 KiB synthetic tool result per prompt and automatic compaction. This measures **Pi's end-to-end RPC performance**, including its stock streaming faux provider, tool execution, compactions, and RPC event traffic. It does not measure real model inference, network latency, or CLI startup.
+The [timing runner](../scripts/rpc-text-baseline/run.mjs) defaults to [`rpc-text-baseline.yaml`](../scenarios/rpc-text-baseline.yaml): 100 sequential 32-byte prompts, each with a 256-byte streamed reply, no tools, and no compaction. This measures **Pi's end-to-end RPC performance** with its offline faux provider, not real model inference, network latency, or CLI startup.
 
-The default is five rounds across v1.3.0 through v1.7.0 (25 sessions). To change the workload, versions, number of rounds, or output location:
+Edit the timing YAML to change releases, prompt count, payload sizes, seed, or `runs` (fresh sessions per version). It does not inherit settings from the [heap workload](../scenarios/tool-results-auto-compaction.yaml). The baseline specifies five runs per release, v1.3.0 through v1.7.0. `--runs N` overrides the selected YAML; scenarios without a `runs` field still default to five.
+
+The **published timing comparison** used the long tool/compaction workload (2,000 prompts, one 8 KiB tool result per prompt, automatic compaction), not the text baseline. To run that comparison explicitly:
 
 ```sh
-node scripts/benchmark-coding-agent-timing.mjs \
-  --scenario scenarios/tool-results-auto-compaction.yaml --runs 5 --out-dir benchmark_results/timing
+node scripts/rpc-text-baseline/run.mjs \
+  --scenario scenarios/tool-results-auto-compaction.yaml --runs 5
 ```
 
 - Release tags are built **once** in temporary checkouts before timing starts. Builds may need the network; measured sessions are offline. To test only a built `vendor/pi`, omit `piVersions` from a copy of the YAML and run `(cd vendor/pi && npm run build)` first.
@@ -27,7 +29,7 @@ node scripts/benchmark-coding-agent-timing.mjs \
 
 After verifying readiness, the driver takes a monotonic timestamp just before each serialized prompt is written to stdin and another when it receives the corresponding `agent_settled`. Prompt latency includes all work in between, not just the first reply or a single model turn. Session elapsed time runs from the **first write to the last settle**, including the driver gaps between prompts. Builds, process startup/readiness, shutdown, and result writing are excluded.
 
-Results go to `benchmark_results/timing/<scenario-file-stem>/`; a repeat invocation gets a `-run-N` suffix instead of overwriting an earlier suite.
+Results go to `benchmark_results/<scenario-name>/timing/` (`benchmark_results/rpc-text-baseline/timing/` by default). The selected YAML’s `name` determines the folder, not the runner or filename; if omitted, the filename stem is used. A repeat invocation creates `timing-run-2/`, `timing-run-3/`, etc. **inside the same scenario folder**. `--out-dir <results-root>` replaces only `benchmark_results/`. Compare releases within the same workload.
 
 | File | Contents |
 | --- | --- |

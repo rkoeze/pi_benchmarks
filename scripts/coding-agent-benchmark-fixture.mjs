@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { payload } from "./coding-agent-memory-payload.mjs";
+import { payload } from "./coding-agent-benchmark-payload.mjs";
 
 export async function registerFixture(pi, piRoot, scenario) {
   const { fauxAssistantMessage, fauxProvider, fauxToolCall } =
