@@ -35,7 +35,7 @@ Ordinary single runs go under `benchmark_results/<scenario-name>/memory/<release
 ```yaml
 version: 1
 name: tool-results-auto-compaction
-piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0]
+piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0]
 promptCount: 2000
 toolCallsPerPrompt: 1
 seed: 42
@@ -61,7 +61,7 @@ compaction:
 ```
 
 - The YAML `name` is the results folder name. Use a directory-safe identifier such as `tool-results-auto-compaction`; if omitted, the YAML filename stem is used.
-- `piVersions` is an optional nonempty list of distinct stable release tags. The example selects the first release of each of five minor lines (`v1.3.0` through `v1.7.0`); use exact patch tags if you want different releases.
+- `piVersions` is an optional nonempty list of distinct stable release tags. The example selects the first release of each of six minor lines (`v1.3.0` through `v1.8.0`); use exact patch tags if you want different releases.
 - `promptCount` sets the number of user prompts. `toolCallsPerPrompt` sets how many tool calls Pi processes before the final text response to each prompt. Start at the first `toolCalls` template for each prompt and cycle through the list in order until the configured count is reached. Set `toolCallsPerPrompt: 0` for a text-only workload, with `toolCalls` and `tools` optional in that case.
 - The expected totals are `promptCount × toolCallsPerPrompt` tool calls and `promptCount × (toolCallsPerPrompt + 1)` completed conversation model turns. The example runs 2,000 prompts, 2,000 tool calls, and 4,000 model turns. Changing `toolCallsPerPrompt` to `3` gives 6,000 tool calls and 8,000 model turns with the same 2,000 prompts. Pi determines when to compact.
 - Treat fixtures as trusted data. Parse them with the pinned Pi checkout’s `yaml` dependency, without a separate schema validator. Default omitted `tools` and `toolCalls` to `{}` and `[]`. `stringArgs` defines the Pi tool’s parameters; `{{compaction}}` in summary text expands to the 1-based compaction ordinal.
@@ -117,6 +117,8 @@ For example, 60 MiB at prompt 250 and 74 MiB at prompt 2,000 give 8 MiB per 1,00
 Release builds finish before measurement and are reused across rounds. Each trial gets a new Pi process, home, workspace and session. Version order rotates each round. Compare only runs from the same suite: same Node executable, driver-side RPC client, workload, seed, checkpoint interval and other profiling settings. Forced GC changes the sampled peaks and GC timing; do not compare them directly to an ordinary run.
 
 Post-GC and multi-run suites live in `benchmark_results/<scenario-name>/memory/comparison/` (then `comparison-run-2/`, etc.). Each release has one build log and a `run-N/` folder per trial. The post-GC `summary.md` reports **the median and min–max of the per-run rates**, median final post-GC MiB, and successful/requested runs for each version. Failed trials are excluded, not scored as zero; the suite still exits nonzero. `--runs` overrides the scenario's optional `runs` (memory default: one); it can also repeat ordinary measurements without requesting a post-GC score.
+
+The [full v1.3.0–v1.8.0 comparison](../benchmark_results/2026-12-04/tool-results-auto-compaction/memory/comparison/summary.md) ran five rounds per release. The [run index](../benchmark_results/2026-12-04/README.md) links the ordinary, traced and median-rate post-GC charts separately. The earlier two-release pilot below is a different batch.
 
 ### v1.6.0 and v1.7.0 pilot
 

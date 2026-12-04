@@ -1,6 +1,6 @@
 # Comparing Pi RPC speed across releases
 
-[Published v1.3.0–v1.7.0 tool/compaction timing comparison (wiki)](https://github.com/rkoeze/pi_benchmarks/wiki/Pi-RPC-Timing-Comparison) · [Recorded timing summary](../benchmark_results/tool-results-auto-compaction/timing/summary.md)
+[Published v1.3.0–v1.8.0 comparisons (wiki)](https://github.com/rkoeze/pi_benchmarks/wiki/Pi-RPC-Timing-Comparison) · [Text baseline summary](../benchmark_results/2026-12-04/rpc-text-baseline/timing/summary.md) · [Tool/compaction summary](../benchmark_results/2026-12-04/tool-results-auto-compaction/timing/summary.md)
 
 Run this on a quiet machine from the repository root:
 
@@ -12,9 +12,9 @@ node scripts/rpc-text-baseline/run.mjs
 
 The [timing runner](../scripts/rpc-text-baseline/run.mjs) defaults to [`rpc-text-baseline.yaml`](../scenarios/rpc-text-baseline.yaml): 100 sequential 32-byte prompts, each with a 256-byte streamed reply, no tools, and no compaction. This measures **Pi's end-to-end RPC performance** with its offline faux provider, not real model inference, network latency, or CLI startup.
 
-Edit the timing YAML to change releases, prompt count, payload sizes, seed, or `runs` (fresh sessions per version). It does not inherit settings from the [heap workload](../scenarios/tool-results-auto-compaction.yaml). The baseline specifies five runs per release, v1.3.0 through v1.7.0. `--runs N` overrides the selected YAML; scenarios without a `runs` field still default to five.
+Edit the timing YAML to change releases, prompt count, payload sizes, seed, or `runs` (fresh sessions per version). It does not inherit settings from the [heap workload](../scenarios/tool-results-auto-compaction.yaml). The baseline specifies five runs per release, v1.3.0 through v1.8.0. `--runs N` overrides the selected YAML; scenarios without a `runs` field still default to five.
 
-The **published timing comparison** used the long tool/compaction workload (2,000 prompts, one 8 KiB tool result per prompt, automatic compaction), not the text baseline. To run that comparison explicitly:
+The wiki reports both timing workloads separately. To run the long tool/compaction workload (2,000 prompts, one 8 KiB tool result per prompt, automatic compaction) instead of the text baseline:
 
 ```sh
 node scripts/rpc-text-baseline/run.mjs \
@@ -22,7 +22,7 @@ node scripts/rpc-text-baseline/run.mjs \
 ```
 
 - Release tags are built **once** in temporary checkouts before timing starts. Builds may need the network; measured sessions are offline. To test only a built `vendor/pi`, omit `piVersions` from a copy of the YAML and run `(cd vendor/pi && npm run build)` first.
-- Each trial uses a fresh Pi process, temporary home/workspace and empty in-memory session. Rounds run sequentially; the starting version rotates each round. With five rounds and five releases, each release occupies each position once. The driver uses the **first listed version's RPC JSONL reader/writer for every trial** so changes to client code don't skew the comparison.
+- Each trial uses a fresh Pi process, temporary home/workspace and empty in-memory session. Rounds run sequentially; the starting version rotates each round. With five rounds and six releases, each release occupies five different positions. The driver uses the **first listed version's RPC JSONL reader/writer for every trial** so changes to client code don't skew the comparison.
 - Only the [workload fixture](../scripts/coding-agent-benchmark-fixture.mjs) is loaded alongside Pi's built-ins. No benchmark `turn_end` hook, heap samples, checkpoint writes, GC tracing, or snapshots. Normal V8 GC is still part of runtime. The driver verifies successful turns, tool calls, compactions, settled prompts, and a clean exit using the RPC events it already receives.
 
 ## Metrics and output
