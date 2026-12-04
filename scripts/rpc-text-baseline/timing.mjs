@@ -1,7 +1,5 @@
-function median(sorted) {
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
+import { median } from "../coding-agent-benchmark-suite.mjs";
+export { roundOrder } from "../coding-agent-benchmark-suite.mjs";
 
 function latency(samples) {
   const sorted = samples.toSorted((a, b) => a - b);
@@ -17,12 +15,6 @@ export function summarizeTiming({ elapsedMs, promptMs }, turns) {
     elapsedMs, turnsPerSecond: turns * 1000 / elapsedMs,
     prompt: latency(promptMs), firstQuarter: latency(promptMs.slice(0, quarter)), lastQuarter: latency(promptMs.slice(-quarter)),
   };
-}
-
-// Rotate the starting version each round so one release doesn't always get the cold/last slot.
-export function roundOrder(targets, round) {
-  const offset = round % targets.length;
-  return [...targets.slice(offset), ...targets.slice(0, offset)];
 }
 
 export function comparisonReport(scenario, groups) {

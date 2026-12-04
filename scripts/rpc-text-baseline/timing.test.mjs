@@ -33,7 +33,7 @@ test("rotates versions and reports median session time, spread and change agains
 });
 
 test("timing CLI rejects profiling options and invalid trial counts", () => {
-  for (const [args, message] of [[["--trace-gc"], /Unknown option/], [["--snapshots", "end"], /Unknown option/],
+  for (const [args, message] of [[["--trace-gc"], /Unknown option/], [["--post-gc-every", "4"], /Unknown option/], [["--snapshots", "end"], /Unknown option/],
     [["--runs", "0"], /positive integer/]]) {
     const result = spawnSync(process.execPath, [timingRunner, ...args], { encoding: "utf8" });
     assert.equal(result.status, 1);
@@ -119,4 +119,6 @@ test("timing and memory drivers complete the same compacting workload with separ
   assert.equal(records.find(r => r.event === "compaction_end").summaryRequests, 2);
   assert.ok(existsSync(join(memory, "memory.html")));
   assert.ok(!existsSync(join(memory, "timings.json")));
+  assert.equal(m.postGcEvery, undefined);
+  assert.ok(!existsSync(join(memory, "post-gc.jsonl")));
 });

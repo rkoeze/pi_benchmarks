@@ -7,6 +7,7 @@ import { basename, delimiter, dirname, extname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
 import { payload } from "./coding-agent-benchmark-payload.mjs";
+import { readPostGc } from "./tool-results-auto-compaction/post-gc.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const vendoredPi = join(root, "vendor/pi");
@@ -32,7 +33,7 @@ export function scenarioResultsDir({ name }, outputRoot = join(root, "benchmark_
 async function runRpcScenario(args, options, manifest, requireClient) {
   const { attachJsonlLineReader, serializeJsonLine } = requireClient("./packages/coding-agent/dist/modes/rpc/jsonl.js");
   const child = spawn(process.execPath, args, { ...options, stdio: ["pipe", "pipe", "inherit"] });
-  const { scenario, snapshots } = manifest;
+  const { scenario, snapshots, postGcEvery } = manifest;
   const timing = manifest.measurement === "timing" ? { elapsedMs: 0, promptMs: [] } : undefined;
   let firstSentAt;
   let turns = 0;
@@ -149,6 +150,10 @@ async function runRpcScenario(args, options, manifest, requireClient) {
       const compactionsBefore = completedCompactions;
       const message = payload(scenario.prompt.bytes, scenario.seed, "prompt", prompt);
       await sendRpcCommand({ type: "prompt", message }, "started");
+      // A started prompt completes on agent_settled. Measure before any snapshot at the same prompt.
+      if (postGcEvery && (prompt % postGcEvery === 0 || prompt === scenario.promptCount)) {
+        await sendRpcCommand({ type: "prompt", message: "/memory-benchmark-post-gc" }, "handled");
+      }
       if (remaining.size) {
         await snapshot(`prompt:${prompt}`);
         for (let ordinal = compactionsBefore + 1; ordinal <= completedCompactions; ordinal++) {
@@ -191,16 +196,16 @@ function piHead(piRoot) {
 }
 
 export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scenarioPath, scenario, extensionPath, summarizeTiming,
-  measurement = "memory", snapshots = [], traceGc = false, rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
+  measurement = "memory", snapshots = [], traceGc = false, postGcEvery, rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
   const timingOnly = measurement === "timing";
-  check(!timingOnly || (!snapshots.length && !traceGc), "Timing runs cannot collect heap profiles");
+  check(!timingOnly || (!snapshots.length && !traceGc && postGcEvery === undefined), "Timing runs cannot collect heap profiles");
   const cliPath = join(piRoot, "packages/coding-agent/dist/cli.js");
   check(existsSync(cliPath), "Build Pi first: cd vendor/pi && npm ci --ignore-scripts && npm run build");
   const requireClient = createRequire(join(rpcClientRoot, "package.json"));
   const manifestPath = join(outDir, "manifest.json");
   const manifest = {
     version: 1, scenarioPath, scenario, startedAt: new Date().toISOString(), nodeVersion: process.version,
-    piVersion, piRevision, measurement, ...(timingOnly ? { rpcClientRevision } : {}),
+    piVersion, piRevision, rpcClientRevision, measurement, postGcEvery,
     cliPath, builtins, snapshots, ...(traceGc ? { gcTrace: {} } : {}), success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
       toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt },
@@ -222,7 +227,7 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
       "--trace-event-file-pattern=" + join(outDir, "gc-trace.${rotation}.json"),
     ] : [];
     const args = [
-      ...(snapshots.length ? ["--expose-gc"] : []), ...traceFlags, cliPath, "--mode", "rpc", "--no-session",
+      ...(snapshots.length || postGcEvery ? ["--expose-gc"] : []), ...traceFlags, cliPath, "--mode", "rpc", "--no-session",
       "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes", "--no-context-files",
       ...builtins.flatMap((name) => ["-e", `builtin:${name}`]),
       "-e", extensionPath,
@@ -255,6 +260,7 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
       for (const [key, expected] of Object.entries(manifest.expected)) {
         check(manifest.counts[key] === expected, `Expected ${expected} ${key}, got ${manifest.counts[key]}`);
       }
+      if (postGcEvery !== undefined) manifest.postGc = readPostGc(outDir, manifest).score;
       if (traceGc) {
         check(manifest.gcTrace.files.length > 0, "Missing V8 trace output");
         check(Number.isSafeInteger(manifest.gcTrace.readyUs), "Missing V8 trace clock baseline");

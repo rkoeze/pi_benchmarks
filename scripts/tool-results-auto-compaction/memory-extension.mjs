@@ -7,11 +7,16 @@ import { pathToFileURL } from "node:url";
 import { writeHeapSnapshot } from "node:v8";
 import { registerFixture } from "../coding-agent-benchmark-fixture.mjs";
 
+async function waitForIdleTurn(ctx) {
+  await ctx.waitForIdle();
+  await setImmediate();
+}
+
 export default async function memoryBenchmark(pi) {
   const { PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath,
     PI_MEMORY_BENCHMARK_STATE: statePath } = process.env;
   const { estimateTokens, SettingsManager } = await import(pathToFileURL(join(piRoot, "packages/coding-agent/dist/index.js")).href);
-  const { scenario, snapshots, gcTrace } = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const { scenario, snapshots, gcTrace, postGcEvery } = JSON.parse(readFileSync(manifestPath, "utf8"));
   const outDir = dirname(manifestPath);
   const fixture = await registerFixture(pi, piRoot, scenario);
   const counts = {
@@ -23,6 +28,7 @@ export default async function memoryBenchmark(pi) {
     get timestampBoundaryWaits() { return fixture.timestampBoundaryWaits; },
   };
   let writer;
+  let postGcWriter;
   let baseline;
   let sequence = 0;
   let currentCompaction;
@@ -59,6 +65,7 @@ export default async function memoryBenchmark(pi) {
 
   on("session_start", (_event, ctx) => {
     writer = openSync(join(outDir, "checkpoints.jsonl"), "wx");
+    if (postGcEvery) postGcWriter = openSync(join(outDir, "post-gc.jsonl"), "wx");
     baseline = performance.now();
     // Trace event timestamps use the hrtime clock, in microseconds.
     const readyUs = gcTrace ? Number(process.hrtime.bigint() / 1_000n) : undefined;
@@ -131,11 +138,25 @@ export default async function memoryBenchmark(pi) {
   });
 
   pi.on("session_shutdown", (_event, ctx) => {
-    try { if (writer !== undefined) closeSync(writer); }
-    finally {
+    try {
+      if (writer !== undefined) closeSync(writer);
+      if (postGcWriter !== undefined) closeSync(postGcWriter);
+    } finally {
       if (!finished) counts.sessionEntries = ctx.sessionManager.getEntries().length;
       saveState();
     }
+  });
+
+  if (postGcEvery) pi.registerCommand("memory-benchmark-post-gc", {
+    description: "Measure heap retained after an idle GC",
+    async handler(_args, ctx) {
+      try {
+        await waitForIdleTurn(ctx);
+        globalThis.gc();
+        const heapBytes = process.memoryUsage().heapUsed;
+        writeFileSync(postGcWriter, `${JSON.stringify({ prompt: counts.prompts, turn: counts.turns, compactions: counts.compactions, heapBytes })}\n`);
+      } catch (error) { fail(error); }
+    },
   });
 
   if (!snapshots.length) return;
@@ -144,8 +165,7 @@ export default async function memoryBenchmark(pi) {
     async handler(label, ctx) {
       try {
         if (!/^(ready|end|prompt-[1-9]\d*|compaction-[1-9]\d*)$/.test(label)) throw new Error("Invalid snapshot label");
-        await ctx.waitForIdle();
-        await setImmediate();
+        await waitForIdleTurn(ctx);
         globalThis.gc();
         const path = join(outDir, `${label}.heapsnapshot`);
         writeHeapSnapshot(path);

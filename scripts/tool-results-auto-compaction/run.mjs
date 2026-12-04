@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
+import { positiveInteger, roundOrder } from "../coding-agent-benchmark-suite.mjs";
 import { writeMemoryReports } from "./plot-memory.mjs";
+import { postGcComparisonReport } from "./post-gc.mjs";
 
 const defaultScenario = "scenarios/tool-results-auto-compaction.yaml";
 
@@ -27,41 +29,77 @@ function parseSnapshotSelectors(value, promptCount) {
 async function main() {
   const { values } = parseArgs({ args: process.argv.slice(2), options: {
     scenario: { type: "string" }, "out-dir": { type: "string" }, snapshots: { type: "string" },
-    "trace-gc": { type: "boolean" }, help: { type: "boolean", short: "h" },
+    "trace-gc": { type: "boolean" }, "post-gc-every": { type: "string" }, runs: { type: "string" },
+    help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
     console.log("Usage: node scripts/tool-results-auto-compaction/run.mjs [--scenario <file.yaml>] [--out-dir <results-root>]\n" +
       `Default scenario: ${defaultScenario}.\n` +
-      "  --trace-gc   Write V8 GC trace events to gc-trace.*.json without forcing GC\n" +
+      "  --post-gc-every N   Measure post-GC heap every N settled prompts and at the final prompt\n" +
+      "  --runs N     Fresh processes per version, in rotating order (overrides scenario.runs; default 1)\n" +
+      "  --trace-gc   Write V8 GC trace events to gc-trace.*.json (does not itself force GC)\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
       "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
-      "Runs go in version-named folders under <results-root>/<scenario-name>/memory/.");
+      "Runs go under <results-root>/<scenario-name>/memory/. Post-GC and multi-run suites go in comparison*/<version>/run-N/.");
     return;
   }
   check(values["out-dir"] !== "", "--out-dir must not be empty");
+  const cliRuns = values.runs === undefined ? undefined : positiveInteger(Number(values.runs), "--runs");
+  const postGcEvery = values["post-gc-every"] === undefined ? undefined : positiveInteger(Number(values["post-gc-every"]), "--post-gc-every");
   const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
   const scenario = loadScenario(scenarioPath);
+  positiveInteger(scenario.promptCount, "promptCount");
+  const runs = cliRuns ?? positiveInteger(scenario.runs ?? 1, "scenario.runs");
   const resultsDir = join(scenarioResultsDir(scenario, values["out-dir"]), "memory");
   const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
   const traceGc = values["trace-gc"] ?? false;
   check(!traceGc || !/\$\{(?:pid|rotation)\}/.test(resultsDir), "GC trace output directory cannot contain ${pid} or ${rotation}");
-  const options = { scenarioPath, scenario, snapshots, traceGc, extensionPath: join(import.meta.dirname, "memory-extension.mjs") };
+  const options = { scenarioPath, scenario, snapshots, traceGc, postGcEvery, extensionPath: join(import.meta.dirname, "memory-extension.mjs") };
+  const targets = piTargets(scenario);
+  const suite = postGcEvery || runs > 1 ? createRunDirectory(resultsDir, "comparison") : undefined;
+  const builds = mkdtempSync(join(tmpdir(), "pi-memory-builds-"));
+  const ready = [];
+  const groups = new Map(targets.map(t => [t.label, []]));
   const failures = [];
-  for (const { label, piVersion, piRevision, piRoot: checkout } of piTargets(scenario)) {
-    const outDir = createRunDirectory(resultsDir, label);
-    const piRoot = checkout ?? mkdtempSync(join(tmpdir(), "pi-benchmark-build-"));
-    console.log(`Benchmarking ${label} (${piRevision.slice(0, 9)}) in ${outDir}`);
-    try {
-      if (!checkout) buildRelease(piRoot, piVersion, piRevision, join(outDir, "build.log"));
-      await runBenchmark({ ...options, piRoot, piVersion, piRevision, outDir });
-      try { console.log(writeMemoryReports(outDir).join("\n")); }
-      catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
-    } catch (error) {
-      failures.push(label);
-      console.error(`${label}: ${error.message}`);
-    } finally { if (!checkout) rmSync(piRoot, { recursive: true, force: true }); }
+  function failed(label, error) {
+    failures.push(label);
+    console.error(`${label}: ${error.message}`);
   }
-  check(failures.length === 0, `Failed Pi versions: ${failures.join(", ")}`);
+  try {
+    for (const target of targets) {
+      const dir = createRunDirectory(suite ?? resultsDir, target.label);
+      const piRoot = target.piRoot ?? join(builds, target.label);
+      try {
+        if (!target.piRoot) {
+          console.log(`Building ${target.label} (${target.piRevision.slice(0, 9)}); see ${dir}/build.log`);
+          buildRelease(piRoot, target.piVersion, target.piRevision, join(dir, "build.log"));
+        }
+        ready.push({ ...target, dir, piRoot });
+      } catch (error) { failed(`${target.label} build`, error); }
+    }
+    for (let round = 0; ready.length && round < runs; round++) {
+      for (const target of roundOrder(ready, round)) {
+        const outDir = suite ? join(target.dir, `run-${round + 1}`) : target.dir;
+        if (suite) mkdirSync(outDir);
+        const label = `${target.label}, round ${round + 1}/${runs}`;
+        console.log(`Benchmarking ${label} in ${outDir}`);
+        try {
+          const manifest = await runBenchmark({ ...target, ...options, outDir,
+            rpcClientRoot: ready[0].piRoot, rpcClientRevision: ready[0].piRevision });
+          if (postGcEvery) groups.get(target.label).push(manifest.postGc);
+          try { console.log(writeMemoryReports(outDir).join("\n")); }
+          catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
+        } catch (error) { failed(label, error); }
+      }
+    }
+    if (postGcEvery) {
+      const report = postGcComparisonReport({ ...options, runs }, groups);
+      const path = join(suite, "summary.md");
+      writeFileSync(path, report, { flag: "wx" });
+      console.log(`\n${report}\n${path}`);
+    }
+  } finally { rmSync(builds, { recursive: true, force: true }); }
+  check(failures.length === 0, `Failed benchmarks: ${failures.join("; ")}`);
 }
 
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

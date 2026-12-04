@@ -11,4 +11,12 @@ Scenario-specific scripts and tests live in `scripts/<scenario-name>/`. The RPC 
 
 Both runners accept `--scenario <file.yaml>`. Results are grouped by the selected workload: `benchmark_results/<scenario-name>/memory/` or `timing/`. `--out-dir` changes the results root, not this layout.
 
+To compare retained heap across fresh Pi processes, run:
+
+```sh
+node scripts/tool-results-auto-compaction/run.mjs --post-gc-every 250 --runs 5
+```
+
+The [post-GC guide](docs/pi-coding-agent-memory-benchmark-plan.md#post-gc-heap-growth) explains the per-run score and version ranges. Without `--post-gc-every` or snapshots, the benchmark does not force GC.
+
 Run the tests with `node --test 'scripts/**/*.test.mjs'`.

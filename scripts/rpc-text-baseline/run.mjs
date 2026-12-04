@@ -4,14 +4,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
-import { comparisonReport, roundOrder, summarizeTiming } from "./timing.mjs";
+import { positiveInteger, roundOrder } from "../coding-agent-benchmark-suite.mjs";
+import { comparisonReport, summarizeTiming } from "./timing.mjs";
 
 const defaultScenario = "scenarios/rpc-text-baseline.yaml";
-
-function positiveRunCount(value, source) {
-  check(Number.isSafeInteger(value) && value > 0, `${source} must be a positive integer`);
-  return value;
-}
 
 async function main() {
   const { values } = parseArgs({ options: {
@@ -24,13 +20,13 @@ async function main() {
       "--runs overrides the scenario's runs (fresh sessions per version; 5 if omitted).");
     return;
   }
-  const cliRuns = values.runs === undefined ? undefined : positiveRunCount(Number(values.runs), "--runs");
+  const cliRuns = values.runs === undefined ? undefined : positiveInteger(Number(values.runs), "--runs");
   check(values["out-dir"] !== "", "--out-dir must not be empty");
   const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
   const scenario = loadScenario(scenarioPath);
   const { runs: scenarioRuns = 5 } = scenario;
-  const runs = cliRuns ?? positiveRunCount(scenarioRuns, "scenario.runs");
-  check(Number.isSafeInteger(scenario.promptCount) && scenario.promptCount > 0, "promptCount must be a positive integer");
+  const runs = cliRuns ?? positiveInteger(scenarioRuns, "scenario.runs");
+  positiveInteger(scenario.promptCount, "promptCount");
   const resultsDir = scenarioResultsDir(scenario, values["out-dir"]);
   const targets = piTargets(scenario);
   const suiteDir = createRunDirectory(resultsDir, "timing");
