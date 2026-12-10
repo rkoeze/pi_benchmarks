@@ -67,8 +67,9 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
   assert.match(readFileSync(join(suite, "summary.md"), "utf8"), /\| 2\/2 \|/);
   const version = readdirSync(suite).find(name => name.startsWith("v"));
   const ids = new Set();
-  for (const trial of ["run-1", "run-2"]) {
-    const read = file => readFileSync(join(suite, version, trial, file), "utf8");
+  for (const run of ["run-1", "run-2"]) {
+    const trial = join(suite, version, run);
+    const read = file => readFileSync(join(trial, file), "utf8");
     const jsonl = file => read(file).trimEnd().split("\n").map(line => JSON.parse(line));
     const manifest = JSON.parse(read("manifest.json"));
     ids.add(manifest.sessionId);
@@ -86,6 +87,9 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
     assert.deepEqual(rows.map(r => r.turn), [8, 16, 22]);
     assert.deepEqual(rows.map(r => r.compactions), rows.map(r => compactions.filter(c => c.prompt <= r.prompt).length));
     assert.deepEqual(manifest.postGc, scorePostGc(rows, manifest));
+    assert.ok(!existsSync(join(trial, "memory.svg")));
+    assert.ok(!existsSync(join(trial, "memory.html")));
+    execFileSync(process.execPath, [join(import.meta.dirname, "plot-memory.mjs"), trial]);
     const svg = read("memory.svg");
     assert.ok(read("memory.html").includes(svg));
     assert.match(svg, /Forced GC for post-GC sampling affects peaks and GC timing/);

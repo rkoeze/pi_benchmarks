@@ -2,6 +2,10 @@
 
 Run hundreds or thousands of model turns in one Pi coding-agent session. Use a YAML scenario to drive a fake streaming model and canned tools through Pi’s normal session and compaction paths. Record one small heap checkpoint per completed model turn and two per compaction. Use GC traces to identify collections and heap snapshots to investigate growth that repeats across runs.
 
+![Release medians and observed ranges for RPC text timing, first/last-quarter tool latency and post-GC heap growth](../benchmark_results/2026-12-10/benchmark-comparison.svg)
+
+[December 10 report, numerical summaries and trial records](../benchmark_results/2026-12-10/README.md) · [Regenerate or publish the comparison](benchmark-comparison.md)
+
 ## Implementation scope
 
 The [memory runner](../scripts/tool-results-auto-compaction/run.mjs) uses the [shared RPC driver](../scripts/coding-agent-benchmark.mjs) to drive one fresh Pi process per trial, with the same [workload fixture](../scripts/coding-agent-benchmark-fixture.mjs) for each. The [memory extension](../scripts/tool-results-auto-compaction/memory-extension.mjs) measures that workload inside Pi. To compare speed without heap instrumentation, use the [separate timing benchmark](pi-coding-agent-timing-benchmark.md). Both use the same [seeded payload generator](../scripts/coding-agent-benchmark-payload.mjs); a separate [plotter](../scripts/tool-results-auto-compaction/plot-memory.mjs) reads the saved results. Reuse Pi’s CLI, RPC protocol, faux provider, and extension hooks rather than modifying Pi.
@@ -35,7 +39,7 @@ Ordinary single runs go under `benchmark_results/<scenario-name>/memory/<release
 ```yaml
 version: 1
 name: tool-results-auto-compaction
-piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0]
+piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0, v1.9.0]
 promptCount: 2000
 toolCallsPerPrompt: 1
 seed: 42
@@ -61,7 +65,7 @@ compaction:
 ```
 
 - The YAML `name` is the results folder name. Use a directory-safe identifier such as `tool-results-auto-compaction`; if omitted, the YAML filename stem is used.
-- `piVersions` is an optional nonempty list of distinct stable release tags. The example selects the first release of each of six minor lines (`v1.3.0` through `v1.8.0`); use exact patch tags if you want different releases.
+- `piVersions` is an optional nonempty list of distinct stable release tags. The example selects the first release of each of seven minor lines (`v1.3.0` through `v1.9.0`); use exact patch tags if you want different releases.
 - `promptCount` sets the number of user prompts. `toolCallsPerPrompt` sets how many tool calls Pi processes before the final text response to each prompt. Start at the first `toolCalls` template for each prompt and cycle through the list in order until the configured count is reached. Set `toolCallsPerPrompt: 0` for a text-only workload, with `toolCalls` and `tools` optional in that case.
 - The expected totals are `promptCount × toolCallsPerPrompt` tool calls and `promptCount × (toolCallsPerPrompt + 1)` completed conversation model turns. The example runs 2,000 prompts, 2,000 tool calls, and 4,000 model turns. Changing `toolCallsPerPrompt` to `3` gives 6,000 tool calls and 8,000 model turns with the same 2,000 prompts. Pi determines when to compact.
 - Treat fixtures as trusted data. Parse them with the pinned Pi checkout’s `yaml` dependency, without a separate schema validator. Default omitted `tools` and `toolCalls` to `{}` and `[]`. `stringArgs` defines the Pi tool’s parameters; `{{compaction}}` in summary text expands to the 1-based compaction ordinal.
@@ -89,11 +93,9 @@ Every row includes the event sequence number, elapsed milliseconds, and heap byt
 
 The extension writes its counts and runtime settings to a temporary `worker.json` via `PI_MEMORY_BENCHMARK_STATE`. After Pi exits, the runner merges that state into `manifest.json`, checks prompt, turn, and tool-call totals against the requested workload, and records success or failure alongside the scenario, Pi revision, and Node version. Zero completed compactions is valid. Ordinary runs do not force GC or take snapshots.
 
-After each successful run, the runner writes `memory.svg` and a self-contained `memory.html` with the same chart and a table of completed compactions. The chart plots heap usage (MiB) and `activeMessages` by completed model turn, marking each successful compaction. `activeMessages` counts messages in the model’s current context, not the full in-memory transcript: older tool results can remain in memory after compaction. Use `node scripts/tool-results-auto-compaction/plot-memory.mjs <results-directory>` to regenerate both files without rerunning Pi. Point it at a single run’s directory (e.g. `benchmark_results/tool-results-auto-compaction/memory/v1.7.0/`), or pass `--html` to regenerate just the HTML.
+The runner writes measurements, not per-release charts. To investigate a particular session, run `node scripts/tool-results-auto-compaction/plot-memory.mjs <single-run-directory>` on its original data. This writes `memory.svg` and a self-contained `memory.html` with a compaction table (`--html` for just the HTML). The timeline plots heap usage and active messages in the model context, not all messages retained by the open session.
 
-Only publish selected runs. `benchmark_results/` is ignored by default; to keep a report in Git, explicitly stage its `memory.html` and `memory.svg` with `git add -f`. Keep manifests, raw checkpoints, build logs, GC traces, and heap snapshots local.
-
-Publish reports directly in the [GitHub Wiki](https://github.com/rkoeze/pi_benchmarks/wiki). In the `pi_benchmarks.wiki.git` checkout, put the SVG in a unique run folder under `images/` and embed it on the report page with a relative link, such as `![Heap and active context by model turn](images/<run>/memory.svg)`. Copy the completed compactions table from `memory.html` into the wiki page as Markdown. Keep separate links on the wiki homepage for the heap usage reports and the RPC timing comparison.
+Use the [three-panel comparison and wiki publishing workflow](benchmark-comparison.md) for release reports. Keep raw checkpoints, manifests, logs, traces and snapshots local.
 
 ## Post-GC heap growth
 
@@ -112,15 +114,17 @@ growth in MiB per 1,000 prompts = (final heapBytes − baseline heapBytes) / 2^2
                                   × 1,000 / (final prompt − baseline prompt)
 ```
 
-For example, 60 MiB at prompt 250 and 74 MiB at prompt 2,000 give 8 MiB per 1,000 prompts. If the interval spans the whole workload, only the final heap is available; the rate is undefined, not zero. Missing, duplicate or out-of-order checkpoints invalidate the run before scoring. The SVG and HTML show the rate and final post-GC MiB together and plot **all samples by completed prompt**, with guides at the actual compaction prompts. A slope summarizes the endpoints, not whether growth was steady or happened in one jump.
+For example, 60 MiB at prompt 250 and 74 MiB at prompt 2,000 give 8 MiB per 1,000 prompts. If the interval spans the whole workload, only the final heap is available; the rate is undefined, not zero. Missing, duplicate or out-of-order checkpoints invalidate the run before scoring. The optional per-run SVG and HTML show the rate and final post-GC MiB together and plot **all samples by completed prompt**, with guides at the actual compaction prompts. A slope summarizes the endpoints, not whether growth was steady or happened in one jump.
 
 Release builds finish before measurement and are reused across rounds. Each trial gets a new Pi process, home, workspace and session. Version order rotates each round. Compare only runs from the same suite: same Node executable, driver-side RPC client, workload, seed, checkpoint interval and other profiling settings. Forced GC changes the sampled peaks and GC timing; do not compare them directly to an ordinary run.
 
 Post-GC and multi-run suites live in `benchmark_results/<scenario-name>/memory/comparison/` (then `comparison-run-2/`, etc.). Each release has one build log and a `run-N/` folder per trial. The post-GC `summary.md` reports **the median and min–max of the per-run rates**, median final post-GC MiB, and successful/requested runs for each version. Failed trials are excluded, not scored as zero; the suite still exits nonzero. `--runs` overrides the scenario's optional `runs` (memory default: one); it can also repeat ordinary measurements without requesting a post-GC score.
 
-The [full v1.3.0–v1.8.0 comparison](../benchmark_results/2026-12-04/tool-results-auto-compaction/memory/comparison/summary.md) ran five rounds per release. The [run index](../benchmark_results/2026-12-04/README.md) links the ordinary, traced and median-rate post-GC charts separately. The earlier two-release pilot below is a different batch.
+The [full v1.3.0–v1.9.0 comparison](../benchmark_results/2026-12-10/tool-results-auto-compaction/memory/comparison/summary.md) ran five rounds per release. The [dated figure](../benchmark_results/2026-12-10/README.md) shows the post-GC distribution alongside two independent timing suites. The earlier two-release pilot below is a different batch.
 
 ### v1.6.0 and v1.7.0 pilot
+
+**Summary-only:** the pilot table retains its published precision; it is not a source of individual trial records.
 
 The pilot changed only `piVersions` to `[v1.6.0, v1.7.0]` in a copy of the tool/compaction scenario (select the copy with `--scenario`). Node v22.23.2, seed 42, five rounds, interval 250; no trace or snapshots. Each of the ten processes completed 2,000 prompts, 4,000 turns, 2,000 tool calls and 46 compactions, with all eight post-GC samples.
 
@@ -139,7 +143,7 @@ Add `--trace-gc` to capture V8 collections in the same run as the heap checkpoin
 node scripts/tool-results-auto-compaction/run.mjs --trace-gc
 ```
 
-Each version uses its regular run directory (e.g. `benchmark_results/tool-results-auto-compaction/memory/v1.7.0/`). `gc-trace.1.json` and any rotated trace files sit beside `checkpoints.jsonl`, `manifest.json`, and the reports. Repeat runs still get suffixed directories rather than overwriting results. These are [Node trace events](https://nodejs.org/docs/latest-v22.x/api/tracing.html), written to disk so RPC stdout stays JSONL. Look for `MinorGC` and `MajorGC`: begin events (`ph: "B"`) include `args.usedHeapSizeBefore` and the reported reason (`args.type`); end events (`ph: "E"`) include `args.usedHeapSizeAfter`. Heap sizes are bytes. The trace also includes startup, shutdown, and other V8 activity.
+Each version uses its regular run directory (e.g. `benchmark_results/tool-results-auto-compaction/memory/v1.7.0/`). `gc-trace.1.json` and any rotated trace files sit beside `checkpoints.jsonl`, `manifest.json`, and any on-demand reports. Repeat runs still get suffixed directories rather than overwriting results. These are [Node trace events](https://nodejs.org/docs/latest-v22.x/api/tracing.html), written to disk so RPC stdout stays JSONL. Look for `MinorGC` and `MajorGC`: begin events (`ph: "B"`) include `args.usedHeapSizeBefore` and the reported reason (`args.type`); end events (`ph: "E"`) include `args.usedHeapSizeAfter`. Heap sizes are bytes. The trace also includes startup, shutdown, and other V8 activity.
 
 The plotter pairs V8's begin/end events on Pi's JavaScript main thread and counts only collections completed wholly between ready and finish. It uses `gcTrace.readyUs` from `manifest.json` to convert V8 timestamps to checkpoint `elapsedMs` and places each collection at the turn of the next checkpoint. The SVG marks major collections in purple, separately from Pi compaction, and groups minor collections into turn intervals. The self-contained HTML includes both kinds' times, reported reasons, durations, and heap sizes before and after. Regenerate both from the same run directory as usual.
 
@@ -153,4 +157,4 @@ Only snapshots and post-GC sampling enable `--expose-gc` in the Pi child. At eac
 
 ## Acceptance
 
-Run the example fixture in a fresh Pi CLI process in RPC mode for each version. For each run, Pi must exit cleanly, `checkpoints.jsonl` must reach `finished`, and `manifest.json` must report success with 2,000 settled prompts, 4,000 completed turns, and 2,000 tool calls. Report rendering failures produce a warning without invalidating the measurements.
+Run the example fixture in a fresh Pi CLI process in RPC mode for each version. For each run, Pi must exit cleanly, `checkpoints.jsonl` must reach `finished`, and `manifest.json` must report success with 2,000 settled prompts, 4,000 completed turns, and 2,000 tool calls. Render release comparisons separately from the measured runs.

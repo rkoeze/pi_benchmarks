@@ -1,6 +1,6 @@
 version: 1
 name: rpc-text-baseline
-piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0]
+piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0, v1.9.0]
 runs: 5  # Fresh timing sessions per release.
 promptCount: 100
 toolCallsPerPrompt: 0

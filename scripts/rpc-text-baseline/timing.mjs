@@ -6,11 +6,13 @@ function latency(samples) {
   return { p50Ms: median(sorted), p95Ms: sorted[Math.ceil(sorted.length * 0.95) - 1] };
 }
 
+export const quarterSize = promptCount => Math.ceil(promptCount / 4);
+
 // Calculate statistics outside the timed workload. Keep the original prompt order for replay/analysis.
 export function summarizeTiming({ elapsedMs, promptMs }, turns) {
   if (!(elapsedMs > 0) || !Number.isFinite(elapsedMs) || !promptMs.length ||
       !promptMs.every(ms => Number.isFinite(ms) && ms >= 0)) throw new Error("Invalid RPC timings");
-  const quarter = Math.ceil(promptMs.length / 4);
+  const quarter = quarterSize(promptMs.length);
   return {
     elapsedMs, turnsPerSecond: turns * 1000 / elapsedMs,
     prompt: latency(promptMs), firstQuarter: latency(promptMs.slice(0, quarter)), lastQuarter: latency(promptMs.slice(-quarter)),

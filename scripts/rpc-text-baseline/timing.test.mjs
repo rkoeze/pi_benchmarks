@@ -98,6 +98,9 @@ test("timing and memory drivers complete the same compacting workload with separ
     const m = readJson(join(trial, "manifest.json"));
     assert.equal(m.success, true);
     assert.equal(m.measurement, "timing");
+    assert.ok(m.host);
+    assert.equal(m.nodeExecutable, process.execPath);
+    assert.equal(m.requestedModel, "faux/faux-1");
     assert.equal(m.rpcClientRevision, m.piRevision);
     assert.equal(m.gcTrace, undefined);
     assert.deepEqual(m.snapshots, []);
@@ -117,7 +120,7 @@ test("timing and memory drivers complete the same compacting workload with separ
   const records = readFileSync(join(memory, "checkpoints.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
   assert.equal(records.filter(r => r.event === "turn_end").length, 120);
   assert.equal(records.find(r => r.event === "compaction_end").summaryRequests, 2);
-  assert.ok(existsSync(join(memory, "memory.html")));
+  assert.ok(!existsSync(join(memory, "memory.html")));
   assert.ok(!existsSync(join(memory, "timings.json")));
   assert.equal(m.postGcEvery, undefined);
   assert.ok(!existsSync(join(memory, "post-gc.jsonl")));

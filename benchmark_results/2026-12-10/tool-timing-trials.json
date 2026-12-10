@@ -1,0 +1,867 @@
+{
+  "panel": "tool-timing",
+  "suite": "tool-results-auto-compaction/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "tool-results-auto-compaction",
+      "tools": {
+        "fixture_read": {
+          "description": "Return synthetic file contents.",
+          "stringArgs": [
+            "path"
+          ],
+          "result": {
+            "bytes": 8192
+          }
+        }
+      },
+      "toolCalls": [
+        {
+          "tool": "fixture_read",
+          "args": {
+            "path": {
+              "bytes": 64
+            }
+          }
+        }
+      ],
+      "version": 1,
+      "promptCount": 2000,
+      "toolCallsPerPrompt": 1,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": true,
+        "summaryText": "Fixture inspection through compaction {{compaction}}."
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7758.6967920000025,
+      "turnsPerSecond": 515.5504986513203,
+      "prompt": {
+        "p50Ms": 3.674499500011734,
+        "p95Ms": 6.695458000001963
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8729999999995925,
+        "p95Ms": 2.5802499999990687
+      },
+      "lastQuarter": {
+        "p50Ms": 5.992249499999161,
+        "p95Ms": 7.376917000001413
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8142.760749999987,
+      "turnsPerSecond": 491.23388526428295,
+      "prompt": {
+        "p50Ms": 3.7642705000034766,
+        "p95Ms": 7.406208000000333
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8981874999881256,
+        "p95Ms": 2.706292000017129
+      },
+      "lastQuarter": {
+        "p50Ms": 6.440499999996973,
+        "p95Ms": 8.459417000005487
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8018.465834000002,
+      "turnsPerSecond": 498.8485432012628,
+      "prompt": {
+        "p50Ms": 3.8444164999964414,
+        "p95Ms": 6.901958000002196
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8981039999925997,
+        "p95Ms": 2.6394169999985024
+      },
+      "lastQuarter": {
+        "p50Ms": 6.259541499995976,
+        "p95Ms": 7.626250000001164
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8150.274166000017,
+      "turnsPerSecond": 490.7810361382132,
+      "prompt": {
+        "p50Ms": 3.8193329999921843,
+        "p95Ms": 6.902833000000101
+      },
+      "firstQuarter": {
+        "p50Ms": 2.025167000014335,
+        "p95Ms": 2.701625000045169
+      },
+      "lastQuarter": {
+        "p50Ms": 6.216291500022635,
+        "p95Ms": 8.391124999965541
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8043.44308300002,
+      "turnsPerSecond": 497.29947221906514,
+      "prompt": {
+        "p50Ms": 3.7115629999898374,
+        "p95Ms": 7.216791999991983
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8794379999744706,
+        "p95Ms": 2.6189169999561273
+      },
+      "lastQuarter": {
+        "p50Ms": 6.534125000034692,
+        "p95Ms": 7.824791999999434
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7977.313500000004,
+      "turnsPerSecond": 501.42193860125946,
+      "prompt": {
+        "p50Ms": 3.6764374999984284,
+        "p95Ms": 7.1799169999867445
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8909789999961504,
+        "p95Ms": 2.643500000005588
+      },
+      "lastQuarter": {
+        "p50Ms": 6.276896000010311,
+        "p95Ms": 8.328250000005937
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7809.311583000002,
+      "turnsPerSecond": 512.2090414099436,
+      "prompt": {
+        "p50Ms": 3.6327500000043074,
+        "p95Ms": 6.884833000018261
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8678545000148006,
+        "p95Ms": 2.613916000002064
+      },
+      "lastQuarter": {
+        "p50Ms": 6.206124999996973,
+        "p95Ms": 7.342167000024347
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8025.855750000017,
+      "turnsPerSecond": 498.3892216104172,
+      "prompt": {
+        "p50Ms": 3.795833500000299,
+        "p95Ms": 6.928542000008747
+      },
+      "firstQuarter": {
+        "p50Ms": 1.863915999987512,
+        "p95Ms": 2.599791999993613
+      },
+      "lastQuarter": {
+        "p50Ms": 6.280666499995277,
+        "p95Ms": 7.765333000017563
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8028.676709000021,
+      "turnsPerSecond": 498.2141073778774,
+      "prompt": {
+        "p50Ms": 3.712812500016298,
+        "p95Ms": 7.209917000029236
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8917705000203568,
+        "p95Ms": 2.6908750000293367
+      },
+      "lastQuarter": {
+        "p50Ms": 6.347687999979826,
+        "p95Ms": 8.168791000032797
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7959.425624999974,
+      "turnsPerSecond": 502.5488255630271,
+      "prompt": {
+        "p50Ms": 3.7108334999647923,
+        "p95Ms": 7.236791999952402
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8761874999909196,
+        "p95Ms": 2.719582999998238
+      },
+      "lastQuarter": {
+        "p50Ms": 6.276416500011692,
+        "p95Ms": 7.901125000033062
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8312.771916999991,
+      "turnsPerSecond": 481.18726700774994,
+      "prompt": {
+        "p50Ms": 3.707124999993539,
+        "p95Ms": 7.80158400000073
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8946040000009816,
+        "p95Ms": 2.6756249999889405
+      },
+      "lastQuarter": {
+        "p50Ms": 6.871062500002154,
+        "p95Ms": 8.603667000003043
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7843.7125839999935,
+      "turnsPerSecond": 509.9625919694463,
+      "prompt": {
+        "p50Ms": 3.643207999994047,
+        "p95Ms": 6.901833000010811
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8808960000023944,
+        "p95Ms": 2.576415999996243
+      },
+      "lastQuarter": {
+        "p50Ms": 6.258312499994645,
+        "p95Ms": 7.356375000003027
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7967.142415999988,
+      "turnsPerSecond": 502.0620683228924,
+      "prompt": {
+        "p50Ms": 3.668750500000897,
+        "p95Ms": 7.01333399998839
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9112919999897713,
+        "p95Ms": 2.664707999996608
+      },
+      "lastQuarter": {
+        "p50Ms": 6.255749999996624,
+        "p95Ms": 7.5935000000172295
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7997.841791999992,
+      "turnsPerSecond": 500.1349243993653,
+      "prompt": {
+        "p50Ms": 3.668167000025278,
+        "p95Ms": 6.934540999995079
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9137289999925997,
+        "p95Ms": 2.6110830000252463
+      },
+      "lastQuarter": {
+        "p50Ms": 6.401083499978995,
+        "p95Ms": 7.460666999977548
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7869.092374999949,
+      "turnsPerSecond": 508.31783506671894,
+      "prompt": {
+        "p50Ms": 3.7316459999710787,
+        "p95Ms": 6.783250000036787
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9331250000104774,
+        "p95Ms": 2.6221670000231825
+      },
+      "lastQuarter": {
+        "p50Ms": 6.165708000044106,
+        "p95Ms": 7.343166999984533
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8513.081207999989,
+      "turnsPerSecond": 469.86512900183357,
+      "prompt": {
+        "p50Ms": 3.838500000005297,
+        "p95Ms": 7.916582999998354
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8798334999955841,
+        "p95Ms": 3.0832919999957085
+      },
+      "lastQuarter": {
+        "p50Ms": 7.018604000004416,
+        "p95Ms": 10.039124999995693
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8201.17845799998,
+      "turnsPerSecond": 487.7347835417642,
+      "prompt": {
+        "p50Ms": 3.9959164999891073,
+        "p95Ms": 7.090208000008715
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9205000000074506,
+        "p95Ms": 2.682208999991417
+      },
+      "lastQuarter": {
+        "p50Ms": 6.434229000005871,
+        "p95Ms": 7.701583000016399
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7905.569583000004,
+      "turnsPerSecond": 505.97239806750025,
+      "prompt": {
+        "p50Ms": 3.6836250000051223,
+        "p95Ms": 6.967999999993481
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8661874999961583,
+        "p95Ms": 2.5938330000208225
+      },
+      "lastQuarter": {
+        "p50Ms": 6.207729000016116,
+        "p95Ms": 7.883541999995941
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8065.528167000011,
+      "turnsPerSecond": 495.93776342706735,
+      "prompt": {
+        "p50Ms": 3.798416499979794,
+        "p95Ms": 7.057207999983802
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9365415000065695,
+        "p95Ms": 2.6841669999994338
+      },
+      "lastQuarter": {
+        "p50Ms": 6.350250000017695,
+        "p95Ms": 7.637624999973923
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8132.0916669999715,
+      "turnsPerSecond": 491.8783707557061,
+      "prompt": {
+        "p50Ms": 3.751313000015216,
+        "p95Ms": 7.112582999980077
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9243334999773651,
+        "p95Ms": 2.790458000032231
+      },
+      "lastQuarter": {
+        "p50Ms": 6.493603999988409,
+        "p95Ms": 7.8883330000098795
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8612.971417000008,
+      "turnsPerSecond": 464.41579872248593,
+      "prompt": {
+        "p50Ms": 4.157437999994727,
+        "p95Ms": 7.262833999993745
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9583125000062864,
+        "p95Ms": 3.3680420000018785
+      },
+      "lastQuarter": {
+        "p50Ms": 6.3729795000035665,
+        "p95Ms": 8.626625000004424
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8219.332874999993,
+      "turnsPerSecond": 486.65750138511135,
+      "prompt": {
+        "p50Ms": 3.7926250000018626,
+        "p95Ms": 7.090250000008382
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9372290000028443,
+        "p95Ms": 2.6977499999920838
+      },
+      "lastQuarter": {
+        "p50Ms": 6.4039170000032755,
+        "p95Ms": 7.766082999994978
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8223.868541000003,
+      "turnsPerSecond": 486.38909778993246,
+      "prompt": {
+        "p50Ms": 3.9199790000129724,
+        "p95Ms": 7.067042000009678
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9333129999868106,
+        "p95Ms": 2.9921250000188593
+      },
+      "lastQuarter": {
+        "p50Ms": 6.318895999997039,
+        "p95Ms": 8.1569170000148
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7972.8057499999995,
+      "turnsPerSecond": 501.7054378880359,
+      "prompt": {
+        "p50Ms": 3.6939999999885913,
+        "p95Ms": 7.0102090000291355
+      },
+      "firstQuarter": {
+        "p50Ms": 1.914499499980593,
+        "p95Ms": 2.672584000043571
+      },
+      "lastQuarter": {
+        "p50Ms": 6.342083499999717,
+        "p95Ms": 7.516291000007186
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8026.422958000039,
+      "turnsPerSecond": 498.35400164317883,
+      "prompt": {
+        "p50Ms": 3.7721670000173617,
+        "p95Ms": 7.042292000027373
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9429790000140201,
+        "p95Ms": 2.696124999958556
+      },
+      "lastQuarter": {
+        "p50Ms": 6.295312499976717,
+        "p95Ms": 7.5399580000084825
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8399.60437500001,
+      "turnsPerSecond": 476.2129049679194,
+      "prompt": {
+        "p50Ms": 3.7595414999959758,
+        "p95Ms": 7.63958299998194
+      },
+      "firstQuarter": {
+        "p50Ms": 2.0247494999930495,
+        "p95Ms": 2.8682499999995343
+      },
+      "lastQuarter": {
+        "p50Ms": 6.848916500006453,
+        "p95Ms": 8.659167000005255
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8112.783625000011,
+      "turnsPerSecond": 493.04901805513083,
+      "prompt": {
+        "p50Ms": 3.7725835000019288,
+        "p95Ms": 7.487709000008181
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8836874999979045,
+        "p95Ms": 2.6057089999958407
+      },
+      "lastQuarter": {
+        "p50Ms": 6.621459000001778,
+        "p95Ms": 8.3823750000156
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8016.1137499999895,
+      "turnsPerSecond": 498.99491508588,
+      "prompt": {
+        "p50Ms": 3.783083500005887,
+        "p95Ms": 6.974333999998635
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9139374999940628,
+        "p95Ms": 2.691125000012107
+      },
+      "lastQuarter": {
+        "p50Ms": 6.365041500001098,
+        "p95Ms": 7.506166000006488
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8096.593290999997,
+      "turnsPerSecond": 494.0349423808055,
+      "prompt": {
+        "p50Ms": 3.9280205000250135,
+        "p95Ms": 6.850417000008747
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8879379999998491,
+        "p95Ms": 2.638708000013139
+      },
+      "lastQuarter": {
+        "p50Ms": 6.255208499991568,
+        "p95Ms": 7.6172500000102445
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8145.12954200001,
+      "turnsPerSecond": 491.0910230922875,
+      "prompt": {
+        "p50Ms": 3.7988750000367872,
+        "p95Ms": 7.233874999976251
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9263544999994338,
+        "p95Ms": 2.67287499998929
+      },
+      "lastQuarter": {
+        "p50Ms": 6.413770999992266,
+        "p95Ms": 8.41983299999265
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8261.816665999999,
+      "turnsPerSecond": 484.1550184066988,
+      "prompt": {
+        "p50Ms": 3.808792000010726,
+        "p95Ms": 7.3559170000080485
+      },
+      "firstQuarter": {
+        "p50Ms": 1.9841245000134222,
+        "p95Ms": 2.78783299998031
+      },
+      "lastQuarter": {
+        "p50Ms": 6.6663750000006985,
+        "p95Ms": 8.387415999983205
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7911.466249999998,
+      "turnsPerSecond": 505.5952807736494,
+      "prompt": {
+        "p50Ms": 3.7044369999930495,
+        "p95Ms": 6.83004100000835
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8913544999959413,
+        "p95Ms": 2.6094999999913853
+      },
+      "lastQuarter": {
+        "p50Ms": 6.222603999995044,
+        "p95Ms": 7.379415999981575
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 8203.758334000013,
+      "turnsPerSecond": 487.58140319933926,
+      "prompt": {
+        "p50Ms": 3.6857085000083316,
+        "p95Ms": 7.39124999998603
+      },
+      "firstQuarter": {
+        "p50Ms": 1.916645499994047,
+        "p95Ms": 2.6332910000055563
+      },
+      "lastQuarter": {
+        "p50Ms": 6.522187499998836,
+        "p95Ms": 9.201166000013473
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7951.343832999992,
+      "turnsPerSecond": 503.05961910476526,
+      "prompt": {
+        "p50Ms": 3.702292000001762,
+        "p95Ms": 7.135000000009313
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8993335000413936,
+        "p95Ms": 2.610207999998238
+      },
+      "lastQuarter": {
+        "p50Ms": 6.237353999982588,
+        "p95Ms": 7.861000000033528
+      }
+    },
+    {
+      "panel": "tool-timing",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "elapsedMs": 7925.97100000002,
+      "turnsPerSecond": 504.67002718026475,
+      "prompt": {
+        "p50Ms": 3.6903965000237804,
+        "p95Ms": 6.771375000011176
+      },
+      "firstQuarter": {
+        "p50Ms": 1.8942709999973886,
+        "p95Ms": 2.6032919999561273
+      },
+      "lastQuarter": {
+        "p50Ms": 6.230583500000648,
+        "p95Ms": 7.3755419999943115
+      }
+    }
+  ],
+  "excluded": []
+}

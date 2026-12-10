@@ -1,0 +1,447 @@
+{
+  "panel": "post-gc",
+  "suite": "tool-results-auto-compaction/memory/comparison",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "tool-results-auto-compaction",
+      "tools": {
+        "fixture_read": {
+          "description": "Return synthetic file contents.",
+          "stringArgs": [
+            "path"
+          ],
+          "result": {
+            "bytes": 8192
+          }
+        }
+      },
+      "toolCalls": [
+        {
+          "tool": "fixture_read",
+          "args": {
+            "path": {
+              "bytes": 64
+            }
+          }
+        }
+      ],
+      "version": 1,
+      "promptCount": 2000,
+      "toolCallsPerPrompt": 1,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": true,
+        "summaryText": "Fixture inspection through compaction {{compaction}}."
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "memory",
+    "postGcEvery": 250,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.723711286272321,
+      "finalMiB": 54.71820068359375
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.696546282087054,
+      "finalMiB": 54.66992950439453
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.698163713727679,
+      "finalMiB": 54.683258056640625
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.69769287109375,
+      "finalMiB": 54.67668151855469
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.3.0",
+      "piRevision": "71023aec1546d6d677a65669c5665c0927ce0dd0",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.702553885323661,
+      "finalMiB": 54.69945526123047
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.700182233537946,
+      "finalMiB": 54.975547790527344
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.687604631696429,
+      "finalMiB": 54.96857452392578
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.678026471819196,
+      "finalMiB": 54.932334899902344
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.685202462332589,
+      "finalMiB": 54.937835693359375
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.4.0",
+      "piRevision": "4a080252f06caf63a525d7873c5d94d3c23887e0",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.701241629464286,
+      "finalMiB": 54.971771240234375
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.980342320033483,
+      "finalMiB": 55.50102233886719
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.967568533761161,
+      "finalMiB": 55.48731994628906
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.969534737723214,
+      "finalMiB": 55.48938751220703
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.978127615792411,
+      "finalMiB": 55.497779846191406
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.5.0",
+      "piRevision": "f9a26365568127461c47a07a37dcb42c140a3ac5",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.976793561662946,
+      "finalMiB": 55.500770568847656
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.967991420200892,
+      "finalMiB": 56.28997039794922
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.952710832868304,
+      "finalMiB": 56.259979248046875
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.972695486886161,
+      "finalMiB": 56.304168701171875
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.973406110491071,
+      "finalMiB": 56.29298400878906
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.6.0",
+      "piRevision": "faac585884ae2c013a6b1400f3e9e77f10b34bac",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.965506417410714,
+      "finalMiB": 56.28003692626953
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.958936418805804,
+      "finalMiB": 56.48015594482422
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.959821428571429,
+      "finalMiB": 56.47746276855469
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.965109688895089,
+      "finalMiB": 56.471900939941406
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.958138602120536,
+      "finalMiB": 56.468666076660156
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.7.0",
+      "piRevision": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.95745849609375,
+      "finalMiB": 56.47260284423828
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.965528215680804,
+      "finalMiB": 56.65321350097656
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.974116734095983,
+      "finalMiB": 56.65985107421875
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.969922746930804,
+      "finalMiB": 56.650306701660156
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.964399065290179,
+      "finalMiB": 56.649330139160156
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.8.0",
+      "piRevision": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.964760916573661,
+      "finalMiB": 56.640869140625
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.979531424386161,
+      "finalMiB": 56.81871795654297
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.977116176060267,
+      "finalMiB": 56.81549835205078
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.967812674386161,
+      "finalMiB": 56.79322814941406
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.968680245535714,
+      "finalMiB": 56.81439208984375
+    },
+    {
+      "panel": "post-gc",
+      "piVersion": "v1.9.0",
+      "piRevision": "1a6ac0bd5f435e21e35f1f9314ac24765664820d",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 46,
+      "growthMiBPer1000Prompts": 9.967141287667411,
+      "finalMiB": 56.81189727783203
+    }
+  ],
+  "excluded": []
+}

@@ -1,5 +1,7 @@
 # Pi RPC timing: tool-results-auto-compaction
 
+**Summary-only (earlier batch).** Values retain their published precision; no trial records are published with this table.
+
 Node v22.23.2; 2000 prompts per fresh session; tool calls per prompt: 1. Offline faux model, no heap profiling.
 
 Session time spans the first prompt write to the final agent_settled in the driver (no startup, build, or shutdown).

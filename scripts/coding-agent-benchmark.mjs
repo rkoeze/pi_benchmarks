@@ -2,7 +2,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { cpus, hostname, release, tmpdir, type } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
@@ -171,10 +171,10 @@ async function runRpcScenario(args, options, manifest, requireClient) {
   await exited;
   clearTimeout(shutdownTimer);
   clearTimeout(killTimer);
+  if (timing) manifest.counts = { prompts: timing.promptMs.length, turns, toolCalls, compactions: completedCompactions };
   if (failure) throw failure;
   check(manifest.exit.code === 0 && !manifest.exit.signal, `Pi failed to exit cleanly: ${JSON.stringify(manifest.exit)}`);
   if (timing) {
-    manifest.counts = { prompts: timing.promptMs.length, turns, toolCalls, compactions: completedCompactions };
     manifest.finished = true;
     return timing;
   }
@@ -205,6 +205,8 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
   const manifestPath = join(outDir, "manifest.json");
   const manifest = {
     version: 1, scenarioPath, scenario, startedAt: new Date().toISOString(), nodeVersion: process.version,
+    host: `${hostname()} · ${type()} ${release()} ${process.arch} (${cpus()[0]?.model ?? "unknown CPU"})`,
+    nodeExecutable: process.execPath, requestedModel: "faux/faux-1",
     piVersion, piRevision, rpcClientRevision, measurement, postGcEvery,
     cliPath, builtins, snapshots, ...(traceGc ? { gcTrace: {} } : {}), success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
@@ -231,7 +233,7 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
       "--no-extensions", "--no-skills", "--no-prompt-templates", "--no-themes", "--no-context-files",
       ...builtins.flatMap((name) => ["-e", `builtin:${name}`]),
       "-e", extensionPath,
-      "--model", "faux/faux-1",
+      "--model", manifest.requestedModel,
       ...(scenario.toolCallsPerPrompt ? ["--tools", Object.keys(scenario.tools).join(",")] : ["--no-tools"]),
     ];
     const env = {

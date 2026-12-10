@@ -5,7 +5,6 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
 import { positiveInteger, roundOrder } from "../coding-agent-benchmark-suite.mjs";
-import { writeMemoryReports } from "./plot-memory.mjs";
 import { postGcComparisonReport } from "./post-gc.mjs";
 
 const defaultScenario = "scenarios/tool-results-auto-compaction.yaml";
@@ -87,8 +86,6 @@ async function main() {
           const manifest = await runBenchmark({ ...target, ...options, outDir,
             rpcClientRoot: ready[0].piRoot, rpcClientRevision: ready[0].piRevision });
           if (postGcEvery) groups.get(target.label).push(manifest.postGc);
-          try { console.log(writeMemoryReports(outDir).join("\n")); }
-          catch (plotError) { console.warn(`Benchmark completed, but report generation failed: ${plotError.message}`); }
         } catch (error) { failed(label, error); }
       }
     }

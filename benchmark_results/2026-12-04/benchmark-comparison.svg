@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1061" height="474" viewBox="0 0 1061 474" role="img" aria-labelledby="title desc">
+<title id="title">Pi release comparison · 2026-12-04 UTC</title>
+<desc id="desc">Text session time, early and late tool prompt latency, and post-GC heap growth. Points are release medians with observed minimum and maximum whiskers. Bars are medians of session quarter p50s. Missing measurements are gaps.</desc>
+<style>
+text{font:14px system-ui,sans-serif;fill:#183241;font-variant-numeric:tabular-nums}.title{font-size:22px;font-weight:700}.heading{font-size:17px;font-weight:650}.axis,.release,.row-label{font-weight:600}.release{font-size:13.5px}.tick,.cell,.row-label,.muted{font-size:13px}.muted,.tick{fill:#435e6d}.card{fill:white;stroke:#c7d5db}.grid{stroke:#dae3e7}.baseline{stroke:#8197a2}.series,.whisker{fill:none;stroke:#18696b;stroke-width:2}.whisker{stroke-width:1.7}.dot,.early{fill:#18696b}.late{fill:#ba5a18}.count-strip{fill:#edf3f5}.link{fill:#135b87;text-decoration:underline}
+</style>
+<rect width="1061" height="474" fill="#f6f9fa"/>
+<text x="12" y="27" class="title" text-anchor="start">Pi release comparison</text><text x="12" y="51" class="" text-anchor="start">2026-12-04 UTC · macOS 26.6.2 arm64 (Apple M2 Pro) · Node v22.23.2 · faux/faux-1</text>
+<g id="rpc-text" transform="translate(8 67)"><title>RPC text baseline</title>
+<rect class="card" x="0.5" y="0.5" width="342" height="398" rx="6"/>
+<text x="10" y="26" class="heading" text-anchor="start">RPC text baseline</text>
+<text x="10" y="48" class="muted" text-anchor="start">100 prompts · first write to final agent_settled</text>
+<text x="10" y="110" class="axis" text-anchor="start">Session time (ms)</text>
+<circle class="dot" cx="16" cy="79" r="4"/>
+<text x="28" y="83" class="" text-anchor="start">Median · whiskers: observed min–max</text>
+<path class="grid" d="M53 256H336"/>
+<text x="45" y="260" class="tick" text-anchor="end">76</text>
+<path class="grid" d="M53 229H336"/>
+<text x="45" y="233" class="tick" text-anchor="end">78</text>
+<path class="grid" d="M53 202H336"/>
+<text x="45" y="206" class="tick" text-anchor="end">80</text>
+<path class="grid" d="M53 175H336"/>
+<text x="45" y="179" class="tick" text-anchor="end">82</text>
+<path class="grid" d="M53 148H336"/>
+<text x="45" y="152" class="tick" text-anchor="end">84</text>
+<path class="grid" d="M53 121H336"/>
+<text x="45" y="125" class="tick" text-anchor="end">86</text>
+<path class="baseline" d="M53 256H336"/>
+<path class="series" d="M76.58 207.09L123.75 233.66L170.92 214.23L218.08 210.58L265.25 198.97L312.42 217.82"/>
+<rect class="count-strip" x="1" y="348" width="341" height="22"/>
+<text x="9" y="364" class="row-label" text-anchor="start">Trials</text>
+<text x="9" y="300" class="row-label" text-anchor="start">Median</text>
+<text x="9" y="318" class="row-label" text-anchor="start">Min</text>
+<text x="9" y="336" class="row-label" text-anchor="start">Max</text>
+<g><title>v1.3.0: 80 ms (min–max 78–84); 5/5 completed</title>
+<path class="whisker" d="M76.58 227.79V144.52M72.58 227.79h8M72.58 144.52h8"/>
+<circle class="dot" cx="76.58" cy="207.09" r="4"/>
+<text x="76.58" y="276" class="release" text-anchor="middle">v1.3.0</text>
+<text x="76.58" y="300" class="cell" text-anchor="middle">80</text>
+<text x="76.58" y="318" class="cell" text-anchor="middle">78</text>
+<text x="76.58" y="336" class="cell" text-anchor="middle">84</text>
+<text x="76.58" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.4.0: 78 ms (min–max 77–84); 5/5 completed</title>
+<path class="whisker" d="M123.75 242.36V154.68M119.75 242.36h8M119.75 154.68h8"/>
+<circle class="dot" cx="123.75" cy="233.66" r="4"/>
+<text x="123.75" y="276" class="release" text-anchor="middle">v1.4.0</text>
+<text x="123.75" y="300" class="cell" text-anchor="middle">78</text>
+<text x="123.75" y="318" class="cell" text-anchor="middle">77</text>
+<text x="123.75" y="336" class="cell" text-anchor="middle">84</text>
+<text x="123.75" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.5.0: 79 ms (min–max 79–83); 5/5 completed</title>
+<path class="whisker" d="M170.92 218.35V158.68M166.92 218.35h8M166.92 158.68h8"/>
+<circle class="dot" cx="170.92" cy="214.23" r="4"/>
+<text x="170.92" y="276" class="release" text-anchor="middle">v1.5.0</text>
+<text x="170.92" y="300" class="cell" text-anchor="middle">79</text>
+<text x="170.92" y="318" class="cell" text-anchor="middle">79</text>
+<text x="170.92" y="336" class="cell" text-anchor="middle">83</text>
+<text x="170.92" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.6.0: 79 ms (min–max 78–81); 5/5 completed</title>
+<path class="whisker" d="M218.08 234.23V189.84M214.08 234.23h8M214.08 189.84h8"/>
+<circle class="dot" cx="218.08" cy="210.58" r="4"/>
+<text x="218.08" y="276" class="release" text-anchor="middle">v1.6.0</text>
+<text x="218.08" y="300" class="cell" text-anchor="middle">79</text>
+<text x="218.08" y="318" class="cell" text-anchor="middle">78</text>
+<text x="218.08" y="336" class="cell" text-anchor="middle">81</text>
+<text x="218.08" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.7.0: 80 ms (min–max 79–83); 5/5 completed</title>
+<path class="whisker" d="M265.25 213.09V165.36M261.25 213.09h8M261.25 165.36h8"/>
+<circle class="dot" cx="265.25" cy="198.97" r="4"/>
+<text x="265.25" y="276" class="release" text-anchor="middle">v1.7.0</text>
+<text x="265.25" y="300" class="cell" text-anchor="middle">80</text>
+<text x="265.25" y="318" class="cell" text-anchor="middle">79</text>
+<text x="265.25" y="336" class="cell" text-anchor="middle">83</text>
+<text x="265.25" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.8.0: 79 ms (min–max 78–81); 5/5 completed</title>
+<path class="whisker" d="M312.42 232.37V194.18M308.42 232.37h8M308.42 194.18h8"/>
+<circle class="dot" cx="312.42" cy="217.82" r="4"/>
+<text x="312.42" y="276" class="release" text-anchor="middle">v1.8.0</text>
+<text x="312.42" y="300" class="cell" text-anchor="middle">79</text>
+<text x="312.42" y="318" class="cell" text-anchor="middle">78</text>
+<text x="312.42" y="336" class="cell" text-anchor="middle">81</text>
+<text x="312.42" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<text x="9" y="387" class="muted" text-anchor="start">Counts: completed / started</text>
+<a href="rpc-text-trials.json"><text x="333" y="387" class="link" text-anchor="end">Trial data ↗</text></a>
+</g>
+<g id="tool-timing" transform="translate(359 67)"><title>Tool session with auto-compaction</title>
+<rect class="card" x="0.5" y="0.5" width="342" height="398" rx="6"/>
+<text x="10" y="26" class="heading" text-anchor="start">Tool session with auto-compaction</text>
+<text x="10" y="48" class="muted" text-anchor="start">2,000 prompts · 1 × 8 KiB result/prompt</text>
+<text x="10" y="110" class="axis" text-anchor="start">Median quarter p50 (ms per prompt)</text>
+<rect x="11" y="73" width="13" height="11" class="early"/>
+<text x="30" y="83" class="" text-anchor="start">First 500</text>
+<rect x="171.5" y="73" width="13" height="11" class="late"/>
+<text x="190.5" y="83" class="" text-anchor="start">Last 500</text>
+<path class="grid" d="M53 256H336"/>
+<text x="45" y="260" class="tick" text-anchor="end">0</text>
+<path class="grid" d="M53 222.25H336"/>
+<text x="45" y="226.25" class="tick" text-anchor="end">2</text>
+<path class="grid" d="M53 188.5H336"/>
+<text x="45" y="192.5" class="tick" text-anchor="end">4</text>
+<path class="grid" d="M53 154.75H336"/>
+<text x="45" y="158.75" class="tick" text-anchor="end">6</text>
+<path class="grid" d="M53 121H336"/>
+<text x="45" y="125" class="tick" text-anchor="end">8</text>
+<path class="baseline" d="M53 256H336"/>
+<rect class="count-strip" x="1" y="348" width="341" height="22"/>
+<text x="9" y="364" class="row-label" text-anchor="start">Trials</text>
+<text x="9" y="300" class="row-label" text-anchor="start">First</text>
+<text x="9" y="318" class="row-label" text-anchor="start">Last</text>
+<g><title>v1.3.0: First 500: 1.90 ms; Last 500: 6.38 ms; 5/5 completed</title>
+<rect class="early" x="61.43" y="223.93" width="14.149999999999999" height="32.07"/>
+<rect class="late" x="77.58" y="148.28" width="14.149999999999999" height="107.72"/>
+<text x="76.58" y="276" class="release" text-anchor="middle">v1.3.0</text>
+<text x="76.58" y="300" class="cell" text-anchor="middle">1.90</text>
+<text x="76.58" y="318" class="cell" text-anchor="middle">6.38</text>
+<text x="76.58" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.4.0: First 500: 1.90 ms; Last 500: 6.34 ms; 5/5 completed</title>
+<rect class="early" x="108.6" y="223.88" width="14.149999999999999" height="32.12"/>
+<rect class="late" x="124.75" y="149.07" width="14.149999999999999" height="106.93"/>
+<text x="123.75" y="276" class="release" text-anchor="middle">v1.4.0</text>
+<text x="123.75" y="300" class="cell" text-anchor="middle">1.90</text>
+<text x="123.75" y="318" class="cell" text-anchor="middle">6.34</text>
+<text x="123.75" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.5.0: First 500: 2.00 ms; Last 500: 6.34 ms; 5/5 completed</title>
+<rect class="early" x="155.76999999999998" y="222.27" width="14.149999999999999" height="33.73"/>
+<rect class="late" x="171.92" y="148.94" width="14.149999999999999" height="107.06"/>
+<text x="170.92" y="276" class="release" text-anchor="middle">v1.5.0</text>
+<text x="170.92" y="300" class="cell" text-anchor="middle">2.00</text>
+<text x="170.92" y="318" class="cell" text-anchor="middle">6.34</text>
+<text x="170.92" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.6.0: First 500: 1.94 ms; Last 500: 6.46 ms; 5/5 completed</title>
+<rect class="early" x="202.93" y="223.35" width="14.149999999999999" height="32.65"/>
+<rect class="late" x="219.08" y="147.04" width="14.149999999999999" height="108.96"/>
+<text x="218.08" y="276" class="release" text-anchor="middle">v1.6.0</text>
+<text x="218.08" y="300" class="cell" text-anchor="middle">1.94</text>
+<text x="218.08" y="318" class="cell" text-anchor="middle">6.46</text>
+<text x="218.08" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.7.0: First 500: 1.93 ms; Last 500: 6.32 ms; 5/5 completed</title>
+<rect class="early" x="250.1" y="223.38" width="14.149999999999999" height="32.62"/>
+<rect class="late" x="266.25" y="149.33" width="14.149999999999999" height="106.67"/>
+<text x="265.25" y="276" class="release" text-anchor="middle">v1.7.0</text>
+<text x="265.25" y="300" class="cell" text-anchor="middle">1.93</text>
+<text x="265.25" y="318" class="cell" text-anchor="middle">6.32</text>
+<text x="265.25" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.8.0: First 500: 1.91 ms; Last 500: 6.36 ms; 5/5 completed</title>
+<rect class="early" x="297.27000000000004" y="223.84" width="14.149999999999999" height="32.16"/>
+<rect class="late" x="313.42" y="148.62" width="14.149999999999999" height="107.38"/>
+<text x="312.42" y="276" class="release" text-anchor="middle">v1.8.0</text>
+<text x="312.42" y="300" class="cell" text-anchor="middle">1.91</text>
+<text x="312.42" y="318" class="cell" text-anchor="middle">6.36</text>
+<text x="312.42" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<text x="9" y="387" class="muted" text-anchor="start">Counts: completed / started</text>
+<a href="tool-timing-trials.json"><text x="333" y="387" class="link" text-anchor="end">Trial data ↗</text></a>
+</g>
+<g id="post-gc" transform="translate(710 67)"><title>Post-GC heap growth</title>
+<rect class="card" x="0.5" y="0.5" width="342" height="398" rx="6"/>
+<text x="10" y="26" class="heading" text-anchor="start">Post-GC heap growth</text>
+<text x="10" y="48" class="muted" text-anchor="start">GC every 250 prompts · 250–2,000</text>
+<text x="10" y="110" class="axis" text-anchor="start">MiB per 1,000 prompts</text>
+<circle class="dot" cx="16" cy="79" r="4"/>
+<text x="28" y="83" class="" text-anchor="start">Median · whiskers: observed min–max</text>
+<path class="grid" d="M53 256H336"/>
+<text x="45" y="260" class="tick" text-anchor="end">9.6</text>
+<path class="grid" d="M53 222.25H336"/>
+<text x="45" y="226.25" class="tick" text-anchor="end">9.7</text>
+<path class="grid" d="M53 188.5H336"/>
+<text x="45" y="192.5" class="tick" text-anchor="end">9.8</text>
+<path class="grid" d="M53 154.75H336"/>
+<text x="45" y="158.75" class="tick" text-anchor="end">9.9</text>
+<path class="grid" d="M53 121H336"/>
+<text x="45" y="125" class="tick" text-anchor="end">10</text>
+<path class="baseline" d="M53 256H336"/>
+<path class="series" d="M76.58 223.29L123.75 220.53L170.92 129.67L218.08 130.46L265.25 134.22L312.42 133.16"/>
+<rect class="count-strip" x="1" y="348" width="341" height="22"/>
+<text x="9" y="364" class="row-label" text-anchor="start">Trials</text>
+<text x="9" y="300" class="row-label" text-anchor="start">Median</text>
+<text x="9" y="318" class="row-label" text-anchor="start">Min</text>
+<text x="9" y="336" class="row-label" text-anchor="start">Max</text>
+<g><title>v1.3.0: 9.697 MiB per 1,000 prompts (min–max 9.695–9.699); 5/5 completed</title>
+<path class="whisker" d="M76.58 223.84V222.51M72.58 223.84h8M72.58 222.51h8"/>
+<circle class="dot" cx="76.58" cy="223.29" r="4"/>
+<text x="76.58" y="276" class="release" text-anchor="middle">v1.3.0</text>
+<text x="76.58" y="300" class="cell" text-anchor="middle">9.697</text>
+<text x="76.58" y="318" class="cell" text-anchor="middle">9.695</text>
+<text x="76.58" y="336" class="cell" text-anchor="middle">9.699</text>
+<text x="76.58" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.4.0: 9.705 MiB per 1,000 prompts (min–max 9.689–9.706); 5/5 completed</title>
+<path class="whisker" d="M123.75 226.06V220.18M119.75 226.06h8M119.75 220.18h8"/>
+<circle class="dot" cx="123.75" cy="220.53" r="4"/>
+<text x="123.75" y="276" class="release" text-anchor="middle">v1.4.0</text>
+<text x="123.75" y="300" class="cell" text-anchor="middle">9.705</text>
+<text x="123.75" y="318" class="cell" text-anchor="middle">9.689</text>
+<text x="123.75" y="336" class="cell" text-anchor="middle">9.706</text>
+<text x="123.75" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.5.0: 9.974 MiB per 1,000 prompts (min–max 9.959–9.979); 5/5 completed</title>
+<path class="whisker" d="M170.92 134.71V128.11M166.92 134.71h8M166.92 128.11h8"/>
+<circle class="dot" cx="170.92" cy="129.67" r="4"/>
+<text x="170.92" y="276" class="release" text-anchor="middle">v1.5.0</text>
+<text x="170.92" y="300" class="cell" text-anchor="middle">9.974</text>
+<text x="170.92" y="318" class="cell" text-anchor="middle">9.959</text>
+<text x="170.92" y="336" class="cell" text-anchor="middle">9.979</text>
+<text x="170.92" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.6.0: 9.972 MiB per 1,000 prompts (min–max 9.968–9.974); 5/5 completed</title>
+<path class="whisker" d="M218.08 131.8V129.83M214.08 131.8h8M214.08 129.83h8"/>
+<circle class="dot" cx="218.08" cy="130.46" r="4"/>
+<text x="218.08" y="276" class="release" text-anchor="middle">v1.6.0</text>
+<text x="218.08" y="300" class="cell" text-anchor="middle">9.972</text>
+<text x="218.08" y="318" class="cell" text-anchor="middle">9.968</text>
+<text x="218.08" y="336" class="cell" text-anchor="middle">9.974</text>
+<text x="218.08" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.7.0: 9.961 MiB per 1,000 prompts (min–max 9.957–9.969); 5/5 completed</title>
+<path class="whisker" d="M265.25 135.37V131.49M261.25 135.37h8M261.25 131.49h8"/>
+<circle class="dot" cx="265.25" cy="134.22" r="4"/>
+<text x="265.25" y="276" class="release" text-anchor="middle">v1.7.0</text>
+<text x="265.25" y="300" class="cell" text-anchor="middle">9.961</text>
+<text x="265.25" y="318" class="cell" text-anchor="middle">9.957</text>
+<text x="265.25" y="336" class="cell" text-anchor="middle">9.969</text>
+<text x="265.25" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<g><title>v1.8.0: 9.964 MiB per 1,000 prompts (min–max 9.959–9.976); 5/5 completed</title>
+<path class="whisker" d="M312.42 134.98V129.12M308.42 134.98h8M308.42 129.12h8"/>
+<circle class="dot" cx="312.42" cy="133.16" r="4"/>
+<text x="312.42" y="276" class="release" text-anchor="middle">v1.8.0</text>
+<text x="312.42" y="300" class="cell" text-anchor="middle">9.964</text>
+<text x="312.42" y="318" class="cell" text-anchor="middle">9.959</text>
+<text x="312.42" y="336" class="cell" text-anchor="middle">9.976</text>
+<text x="312.42" y="364" class="cell" text-anchor="middle">5/5</text>
+</g>
+<text x="9" y="387" class="muted" text-anchor="start">Counts: completed / started</text>
+<a href="post-gc-trials.json"><text x="333" y="387" class="link" text-anchor="end">Trial data ↗</text></a>
+</g>
+</svg>
