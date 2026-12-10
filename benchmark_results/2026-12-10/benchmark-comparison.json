@@ -4,6 +4,6 @@
   "sources": {
     "rpc-text": "rpc-text-baseline/timing/v1.3.0/run-1",
     "tool-timing": "tool-results-auto-compaction/timing/v1.3.0/run-1",
-    "post-gc": "tool-results-auto-compaction/memory/comparison/v1.3.0/run-1"
+    "post-gc": "post-gc-heap-growth/memory/comparison/v1.3.0/run-1"
   }
 }

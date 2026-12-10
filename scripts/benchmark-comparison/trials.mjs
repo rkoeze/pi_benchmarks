@@ -5,7 +5,6 @@ import { isDeepStrictEqual } from "node:util";
 import { median } from "../coding-agent-benchmark-suite.mjs";
 
 export const panels = ["rpc-text", "tool-timing", "post-gc"];
-export const trialsFile = panel => `${panel}-trials.json`;
 export const readJson = path => JSON.parse(readFileSync(path, "utf8"));
 
 function modelId({ model, requestedModel }) {
@@ -17,8 +16,8 @@ function modelId({ model, requestedModel }) {
 }
 
 function settingsOf(m, legacyHost) {
-  // Target list and repetitions describe the suite, not the workload of one process.
-  const { piVersions, runs, ...workload } = m.scenario;
+  // Keep suite defaults out of the workload; the manifest records the effective measurement settings.
+  const { piVersions, runs, measurement, postGcEvery, ...workload } = m.scenario;
   return {
     host: m.host ?? legacyHost ?? null, nodeVersion: m.nodeVersion, nodeExecutable: m.nodeExecutable ?? null,
     rpcClientRevision: m.rpcClientRevision, model: modelId(m),
@@ -112,11 +111,11 @@ export function collectPanel(dir, batch, panel) {
 }
 
 export function readPanel(dir, batch, panel) {
-  const path = join(dir, trialsFile(panel));
+  const source = batch.sources[panel], suite = dirname(dirname(source));
+  const path = join(dir, suite, "trials.json");
   if (!existsSync(path)) throw new Error(`Missing ${path}. Collect from original trial manifests; summary-only tables are not trial records.`);
   const data = readJson(path);
-  const source = batch.sources[panel];
-  if (data.panel !== panel || data.suite !== dirname(dirname(source))) {
+  if (data.panel !== panel || data.suite !== suite) {
     throw new Error(`${path}: does not match the selected ${panel} suite. Re-export the original trials with --collect.`);
   }
   checkSettings(panel, data.settings, path);

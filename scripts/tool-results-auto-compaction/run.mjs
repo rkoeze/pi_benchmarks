@@ -7,7 +7,7 @@ import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root,
 import { positiveInteger, roundOrder } from "../coding-agent-benchmark-suite.mjs";
 import { postGcComparisonReport } from "./post-gc.mjs";
 
-const defaultScenario = "scenarios/tool-results-auto-compaction.yaml";
+const defaultScenario = "scenarios/post-gc-heap-growth.yaml";
 
 // Parse the --snapshots list of idle checkpoints, e.g. ready,prompt:10,end.
 function parseSnapshotSelectors(value, promptCount) {
@@ -34,7 +34,7 @@ async function main() {
   if (values.help) {
     console.log("Usage: node scripts/tool-results-auto-compaction/run.mjs [--scenario <file.yaml>] [--out-dir <results-root>]\n" +
       `Default scenario: ${defaultScenario}.\n` +
-      "  --post-gc-every N   Measure post-GC heap every N settled prompts and at the final prompt\n" +
+      "  --post-gc-every N   Measure post-GC heap every N settled prompts and at the final prompt (overrides scenario.postGcEvery)\n" +
       "  --runs N     Fresh processes per version, in rotating order (overrides scenario.runs; default 1)\n" +
       "  --trace-gc   Write V8 GC trace events to gc-trace.*.json (does not itself force GC)\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
@@ -44,9 +44,10 @@ async function main() {
   }
   check(values["out-dir"] !== "", "--out-dir must not be empty");
   const cliRuns = values.runs === undefined ? undefined : positiveInteger(Number(values.runs), "--runs");
-  const postGcEvery = values["post-gc-every"] === undefined ? undefined : positiveInteger(Number(values["post-gc-every"]), "--post-gc-every");
+  const cliPostGcEvery = values["post-gc-every"] === undefined ? undefined : positiveInteger(Number(values["post-gc-every"]), "--post-gc-every");
   const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
-  const scenario = loadScenario(scenarioPath);
+  const scenario = loadScenario(scenarioPath, "memory");
+  const postGcEvery = cliPostGcEvery ?? scenario.postGcEvery;
   positiveInteger(scenario.promptCount, "promptCount");
   const runs = cliRuns ?? positiveInteger(scenario.runs ?? 1, "scenario.runs");
   const resultsDir = join(scenarioResultsDir(scenario, values["out-dir"]), "memory");

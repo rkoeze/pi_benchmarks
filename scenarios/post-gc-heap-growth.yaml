@@ -1,0 +1,30 @@
+# Run: node scripts/tool-results-auto-compaction/run.mjs
+# Same seeded workload as tool-results-auto-compaction.yaml, measured after forced GC.
+version: 1
+name: post-gc-heap-growth
+measurement: memory
+postGcEvery: 250  # Sample every 250 settled prompts and at the endpoint.
+piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0, v1.9.0]
+runs: 5
+promptCount: 2000
+toolCallsPerPrompt: 1
+seed: 42
+
+prompt: { bytes: 32 }
+finalResponse:
+  bytes: 256
+toolCalls:
+  - tool: fixture_read
+    args:
+      path: { bytes: 64 }
+
+tools:
+  fixture_read:
+    description: "Return synthetic file contents."
+    stringArgs: [path]
+    result:
+      bytes: 8192
+
+compaction:
+  enabled: true
+  summaryText: "Fixture inspection through compaction {{compaction}}."

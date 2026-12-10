@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import test from "node:test";
-import { collectPanel, panels, readJson, readPanel, summarizePanel, trialsFile } from "./trials.mjs";
+import { collectPanel, panels, readJson, readPanel, summarizePanel } from "./trials.mjs";
+import { loadScenario } from "../coding-agent-benchmark.mjs";
 import { comparisonReport } from "../rpc-text-baseline/timing.mjs";
 import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
 
@@ -50,7 +51,9 @@ test("a panel counts matching starts, including timeouts; settings differences a
   const dir = tempDir(t), panel = "post-gc";
   const ref = fixture(dir, panel, a, 1);
   for (const round of [2, 3]) fixture(dir, panel, a, round, timeout);
-  for (const round of [4, 5]) fixture(dir, panel, a, round);
+  fixture(dir, panel, a, 4);
+  // A YAML interval overridden to the same effective cadence is not a different workload.
+  fixture(dir, panel, a, 5, { scenario: { ...ref.scenario, measurement: "memory", postGcEvery: 250 } });
   const variants = [
     ["snapshots", { snapshots: ["prompt:900"] }], ["traceGc", { gcTrace: {} }], ["postGcEvery", { postGcEvery: 250 }],
     ["host", { host: "other host" }], ["nodeVersion", { nodeVersion: "v24" }], ["nodeExecutable", { nodeExecutable: "/other/node" }],
@@ -67,7 +70,7 @@ test("a panel counts matching starts, including timeouts; settings differences a
   const result = spawnSync(process.execPath, [plot, "--collect", dir], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /Excluded tools\/memory\/comparison\/v1\.0\.0\/run-6: .*prompt:900/);
-  const data = readJson(join(dir, trialsFile(panel)));
+  const data = readJson(join(dir, suites[panel], "trials.json"));
   assert.match(marks(read(join(dir, "benchmark-comparison.svg")), panel, a), /4\.125 .*min–max 1\.125–5\.125\); 3\/5 completed/);
   assert.equal(data.suite, suites[panel]);
   assert.deepEqual(data.trials.map(t => t.round), [1, 2, 3, 4, 5]);
@@ -114,7 +117,7 @@ test("render independent panels on all batch releases, with gaps for failed, abs
   assert.equal(svg.match(/Node v22\.1/g).length, 1); // shared metadata once; differing hosts on their panels
   assert.equal(svg.match(/>heap host</g).length, 1);
   assert.equal(svg.match(/>timing host</g).length, 2);
-  const tools = readJson(join(dir, trialsFile("tool-timing")));
+  const tools = readJson(join(dir, suites["tool-timing"], "trials.json"));
   assert.equal(tools.trials[0].elapsedMs, 78.123456789);
   assert.equal(tools.trials[0].firstQuarter.p50Ms, 1.12345);
   assert.deepEqual(tools.trials.filter(t => t.piVersion === b).map(t => [t.elapsedMs, t.firstQuarter.p50Ms, t.lastQuarter.p50Ms]),
@@ -127,7 +130,7 @@ test("render inputs must be records from the selected suite, not a summary or a 
   const data = collectPanel(dir, batch, panel);
   writeFileSync(join(dir, suites[panel], "summary.md"), "| Release | Median |\n| v1.0.0 | 1.125 |\n");
   assert.throws(() => readPanel(dir, batch, panel), /summary-only/);
-  const path = join(dir, trialsFile(panel));
+  const path = join(dir, suites[panel], "trials.json");
   writeFileSync(path, JSON.stringify({ ...data, suite: data.suite + "-run-2" }));
   assert.throws(() => readPanel(dir, batch, panel), /selected .* suite/);
   writeFileSync(path, JSON.stringify(data));
@@ -136,16 +139,38 @@ test("render inputs must be records from the selected suite, not a summary or a 
   assert.throws(() => readPanel(dir, batch, panel), /duplicate trial/);
 });
 
+test("each published chart has a matching, runnable scenario definition", {
+  skip: !existsSync(join(root, "vendor/pi/node_modules/yaml")),
+}, () => {
+  const { sources, releases } = readJson(join(december, "benchmark-comparison.json"));
+  assert.equal(new Set(panels.map(p => sources[p].split("/")[0])).size, panels.length);
+  for (const panel of panels) {
+    const suite = dirname(dirname(sources[panel])), [name] = suite.split("/");
+    const { settings } = readJson(join(december, suite, "trials.json"));
+    const path = join(root, "scenarios", name + ".yaml");
+    const { piVersions, runs, measurement, postGcEvery = null, ...workload } = loadScenario(path, settings.measurement);
+    assert.equal(workload.name, name);
+    assert.deepEqual({ piVersions, runs, measurement, postGcEvery },
+      { piVersions: releases, runs: 5, measurement: settings.measurement, postGcEvery: settings.postGcEvery });
+    // The post-GC sessions were recorded under the shared tool workload's original name.
+    assert.deepEqual({ ...workload, name: settings.workload.name }, settings.workload);
+    assert.throws(() => loadScenario(path, measurement === "timing" ? "memory" : "timing"), /does not match/);
+  }
+});
+
 test("the December 10 batch's 105 published records reproduce all three tables and the SVG without local manifests", t => {
   const dir = tempDir(t), config = "benchmark-comparison.json";
+  assert.match(read(join(december, "README.md")).trim(), /^!\[[^\]\n]+\]\(benchmark-comparison\.svg\)$/);
+  const publishedSvg = read(join(december, "benchmark-comparison.svg"));
   copyFileSync(join(december, config), join(dir, config));
-  const { releases } = readJson(join(dir, config));
+  const { releases, sources } = readJson(join(dir, config));
   assert.deepEqual(releases, ["v1.3.0", "v1.4.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0", "v1.9.0"]);
   const tableLines = s => s.split("\n").filter(line => line.startsWith("|"));
   for (const panel of panels) {
-    const file = trialsFile(panel);
+    const suite = dirname(dirname(sources[panel])), file = join(suite, "trials.json");
+    mkdirSync(join(dir, suite), { recursive: true });
     copyFileSync(join(december, file), join(dir, file));
-    const { suite, settings, trials, excluded } = readJson(join(dir, file));
+    const { settings, trials, excluded } = readJson(join(dir, file));
     assert.equal(trials.length, 5 * releases.length);
     assert.deepEqual(excluded, []);
     const groups = new Map(releases.map(v => [v, trials.filter(t => t.piVersion === v)]));
@@ -156,12 +181,18 @@ test("the December 10 batch's 105 published records reproduce all three tables a
     const report = panel === "post-gc" ? postGcComparisonReport({ ...settings, scenario: settings.workload, runs: 5 }, groups) :
       comparisonReport(settings.workload, groups);
     assert.deepEqual(tableLines(report), tableLines(read(join(december, suite, "summary.md"))));
-    assert.ok(read(join(december, "README.md")).includes(`](${suite}/summary.md)`));
+    for (const name of ["summary.md", "trials.json"]) assert.ok(publishedSvg.includes(`href="${suite}/${name}"`));
   }
   execFileSync(process.execPath, [plot, dir]);
   const svg = read(join(dir, "benchmark-comparison.svg"));
-  assert.equal(svg, read(join(december, "benchmark-comparison.svg")));
-  for (const panel of panels) assert.ok(svg.includes(`href="${trialsFile(panel)}"`));
+  assert.equal(svg, publishedSvg);
+  const rows = [...svg.matchAll(/<g id="([^"]+)" transform="translate\((\d+) (\d+)\)"/g)];
+  assert.deepEqual(rows.map(r => r[1]), panels);
+  const cardHeight = Number(svg.match(/<rect class="card"[^>]+height="([\d.]+)"/)[1]);
+  rows.slice(1).forEach((row, i) => {
+    assert.equal(row[2], rows[0][2]); // same left edge
+    assert.ok(Number(row[3]) >= Number(rows[i][3]) + cardHeight); // separate, non-overlapping rows
+  });
   assert.match(marks(svg, "rpc-text", "v1.9.0"), /79 ms \(min–max 78–82\); 5\/5 completed/);
   assert.match(marks(svg, "tool-timing", "v1.9.0"), /First 500: 1\.90 ms; Last 500: 6\.24 ms; 5\/5 completed/);
   assert.match(marks(svg, "post-gc", "v1.9.0"), /9\.969 MiB per 1,000 prompts \(min–max 9\.967–9\.980\); 5\/5 completed/);

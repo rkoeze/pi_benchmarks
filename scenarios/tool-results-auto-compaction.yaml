@@ -1,6 +1,9 @@
+# Run: node scripts/rpc-text-baseline/run.mjs --scenario scenarios/tool-results-auto-compaction.yaml
 version: 1
 name: tool-results-auto-compaction
+measurement: timing
 piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0, v1.9.0]
+runs: 5
 promptCount: 2000
 toolCallsPerPrompt: 1
 seed: 42

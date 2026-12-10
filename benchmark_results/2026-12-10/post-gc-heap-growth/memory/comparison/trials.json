@@ -1,6 +1,6 @@
 {
   "panel": "post-gc",
-  "suite": "tool-results-auto-compaction/memory/comparison",
+  "suite": "post-gc-heap-growth/memory/comparison",
   "settings": {
     "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
     "nodeVersion": "v22.23.2",

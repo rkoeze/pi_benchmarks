@@ -7,6 +7,7 @@ import { basename, delimiter, dirname, extname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
 import { payload } from "./coding-agent-benchmark-payload.mjs";
+import { positiveInteger } from "./coding-agent-benchmark-suite.mjs";
 import { readPostGc } from "./tool-results-auto-compaction/post-gc.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,12 +19,19 @@ export function check(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-export function loadScenario(scenarioPath) {
+export function loadScenario(scenarioPath, runnerMeasurement) {
   const name = basename(scenarioPath, extname(scenarioPath));
-  return { name, tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
+  const scenario = { name, tools: {}, toolCalls: [], ...requireVendoredPi("yaml").parse(readFileSync(scenarioPath, "utf8")) };
+  check(!runnerMeasurement || scenario.measurement === undefined || scenario.measurement === runnerMeasurement,
+    `${scenarioPath}: declared measurement '${scenario.measurement}' does not match the ${runnerMeasurement} runner`);
+  if (scenario.postGcEvery !== undefined) {
+    check((scenario.measurement ?? runnerMeasurement) !== "timing", "Timing scenarios cannot set postGcEvery");
+    positiveInteger(scenario.postGcEvery, "scenario.postGcEvery");
+  }
+  return scenario;
 }
 
-// The workload, not the choice of runner, owns the result directory.
+// The scenario, not the choice of runner, owns the result directory.
 export function scenarioResultsDir({ name }, outputRoot = join(root, "benchmark_results")) {
   check(typeof name === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name),
     "scenario.name must be a directory-safe identifier (letters, digits, '.', '_' or '-')");

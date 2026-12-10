@@ -81,6 +81,7 @@ test("timing and memory drivers complete the same compacting workload with separ
   const dir = mkdtempSync(join(tmpdir(), "pi-timing-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scenario = loadScenario(join(root, "scenarios/tool-results-auto-compaction.yaml"));
+  delete scenario.measurement; // Untyped custom workloads can still be used with either driver.
   delete scenario.piVersions; // Only use the built checkout. Never fetch/build releases in tests.
   scenario.promptCount = 60;
   scenario.runs = 1; // An explicit --runs still takes precedence.

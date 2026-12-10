@@ -23,7 +23,7 @@ async function main() {
   const cliRuns = values.runs === undefined ? undefined : positiveInteger(Number(values.runs), "--runs");
   check(values["out-dir"] !== "", "--out-dir must not be empty");
   const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
-  const scenario = loadScenario(scenarioPath);
+  const scenario = loadScenario(scenarioPath, "timing");
   const { runs: scenarioRuns = 5 } = scenario;
   const runs = cliRuns ?? positiveInteger(scenarioRuns, "scenario.runs");
   positiveInteger(scenario.promptCount, "promptCount");

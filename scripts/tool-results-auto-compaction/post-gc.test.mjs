@@ -56,13 +56,16 @@ const built = existsSync(join(root, "vendor/pi/packages/coding-agent/dist/cli.js
 test("samples only settled prompts 4, 8 and 11 in fresh processes without adding workload events", { skip: !built }, t => {
   const dir = mkdtempSync(join(tmpdir(), "pi-post-gc-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const scenario = loadScenario(join(root, "scenarios/tool-results-auto-compaction.yaml"));
+  const scenario = loadScenario(join(root, "scenarios/post-gc-heap-growth.yaml"));
   delete scenario.piVersions;
   scenario.promptCount = 11;
+  scenario.runs = 2;
+  scenario.postGcEvery = 4;
   scenario.tools.fixture_read.result.bytes = 65536; // Get an actual compaction in this short fixture.
   const path = join(dir, "fixture.yaml");
   writeFileSync(path, JSON.stringify(scenario));
-  execFileSync(process.execPath, [runner, "--scenario", path, "--out-dir", dir, "--runs", "2", "--post-gc-every", "4", "--trace-gc"], { timeout: 30_000 });
+  const args = [runner, "--scenario", path, "--out-dir", dir];
+  execFileSync(process.execPath, [...args, "--trace-gc"], { timeout: 30_000 });
   const suite = join(dir, scenario.name, "memory/comparison");
   assert.match(readFileSync(join(suite, "summary.md"), "utf8"), /\| 2\/2 \|/);
   const version = readdirSync(suite).find(name => name.startsWith("v"));
@@ -100,13 +103,16 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
     for (const c of compactions) assert.ok(panel.includes(`<title>Compaction ${c.compaction} · prompt ${c.prompt}</title>`));
   }
   assert.equal(ids.size, 2);
+  execFileSync(process.execPath, [...args, "--runs", "1", "--post-gc-every", "6"], { timeout: 30_000 });
+  const override = join(suite + "-run-2", version, "run-1", "manifest.json");
+  assert.equal(JSON.parse(readFileSync(override, "utf8")).postGcEvery, 6);
 });
 
 test("lost or duplicated rows invalidate an otherwise finished run, not just its plot", { skip: !built }, async t => {
   const dir = mkdtempSync(join(tmpdir(), "pi-invalid-post-gc-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scenarioPath = join(dir, "one-prompt.yaml");
-  const scenario = loadScenario(join(root, "scenarios/tool-results-auto-compaction.yaml"));
+  const scenario = loadScenario(join(root, "scenarios/post-gc-heap-growth.yaml"));
   delete scenario.piVersions;
   scenario.promptCount = 1;
   writeFileSync(scenarioPath, JSON.stringify(scenario));
