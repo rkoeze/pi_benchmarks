@@ -12,7 +12,7 @@
 
 All **105/105 sessions completed**, with 46 compactions in every tool session. For v1.9.0, the median text session was **79 ms** (78–82 ms). Early and late tool prompts took **1.90 ms** and **6.24 ms** respectively at the median. Post-GC growth was **9.969 MiB per 1,000 prompts**; the observed range (9.967–9.980) overlaps v1.8.0’s (9.964–9.974).
 
-The new target is [the v1.9.0 tag, `1a6ac0bd5`](https://github.com/earendil-works/pi/tree/1a6ac0bd5f435e21e35f1f9314ac24765664820d). All seven releases are measured anew in each suite, with five rounds in rotating order and a fresh Pi process per trial. The timing suites do not profile heap. The heap suite uses forced GC every 250 prompts, without tracing or snapshots. Neither the vendored checkout nor trials from the [December 4 comparison](../2026-12-04/README.md) are included.
+The new target is [the v1.9.0 tag, `1a6ac0bd5`](https://github.com/earendil-works/pi/tree/1a6ac0bd5f435e21e35f1f9314ac24765664820d). All seven releases are measured anew in each suite, with five rounds in rotating order and a fresh Pi process per trial. The timing suites do not profile heap. The heap suite uses forced GC every 250 prompts, without tracing or snapshots. Neither the vendored checkout nor trials from earlier batches are included.
 
 Regenerate the figure from the published records alone:
 
@@ -20,7 +20,7 @@ Regenerate the figure from the published records alone:
 node scripts/plot-benchmark-comparison.mjs benchmark_results/2026-12-10
 ```
 
-To measure another batch, use an empty results root and [select the suites](../../docs/benchmark-comparison.md) before collecting their trials:
+To measure another batch, use an empty results root:
 
 ```sh
 out=benchmark_results/repeat

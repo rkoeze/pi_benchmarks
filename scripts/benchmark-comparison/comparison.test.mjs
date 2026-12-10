@@ -9,7 +9,7 @@ import { comparisonReport } from "../rpc-text-baseline/timing.mjs";
 import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
 
 const root = resolve(import.meta.dirname, "../.."), plot = join(root, "scripts/plot-benchmark-comparison.mjs");
-const december = join(root, "benchmark_results/2026-12-04");
+const december = join(root, "benchmark_results/2026-12-10");
 const read = path => readFileSync(path, "utf8");
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), "pi-comparison-"));
@@ -136,17 +136,17 @@ test("render inputs must be records from the selected suite, not a summary or a 
   assert.throws(() => readPanel(dir, batch, panel), /duplicate trial/);
 });
 
-test("December's 90 published records reproduce all three historical tables and the SVG without local manifests", t => {
+test("the December 10 batch's 105 published records reproduce all three tables and the SVG without local manifests", t => {
   const dir = tempDir(t), config = "benchmark-comparison.json";
   copyFileSync(join(december, config), join(dir, config));
   const { releases } = readJson(join(dir, config));
-  assert.deepEqual(releases, ["v1.3.0", "v1.4.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0"]);
+  assert.deepEqual(releases, ["v1.3.0", "v1.4.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0", "v1.9.0"]);
   const tableLines = s => s.split("\n").filter(line => line.startsWith("|"));
   for (const panel of panels) {
     const file = trialsFile(panel);
     copyFileSync(join(december, file), join(dir, file));
     const { suite, settings, trials, excluded } = readJson(join(dir, file));
-    assert.equal(trials.length, 30);
+    assert.equal(trials.length, 5 * releases.length);
     assert.deepEqual(excluded, []);
     const groups = new Map(releases.map(v => [v, trials.filter(t => t.piVersion === v)]));
     for (const records of groups.values()) {
@@ -162,7 +162,7 @@ test("December's 90 published records reproduce all three historical tables and 
   const svg = read(join(dir, "benchmark-comparison.svg"));
   assert.equal(svg, read(join(december, "benchmark-comparison.svg")));
   for (const panel of panels) assert.ok(svg.includes(`href="${trialsFile(panel)}"`));
-  assert.match(marks(svg, "rpc-text", "v1.8.0"), /79 ms \(min–max 78–81\); 5\/5 completed/);
-  assert.match(marks(svg, "tool-timing", "v1.8.0"), /First 500: 1\.91 ms; Last 500: 6\.36 ms; 5\/5 completed/);
-  assert.match(marks(svg, "post-gc", "v1.8.0"), /9\.964 MiB per 1,000 prompts \(min–max 9\.959–9\.976\); 5\/5 completed/);
+  assert.match(marks(svg, "rpc-text", "v1.9.0"), /79 ms \(min–max 78–82\); 5\/5 completed/);
+  assert.match(marks(svg, "tool-timing", "v1.9.0"), /First 500: 1\.90 ms; Last 500: 6\.24 ms; 5\/5 completed/);
+  assert.match(marks(svg, "post-gc", "v1.9.0"), /9\.969 MiB per 1,000 prompts \(min–max 9\.967–9\.980\); 5\/5 completed/);
 });
