@@ -90,17 +90,8 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
     assert.deepEqual(rows.map(r => r.turn), [8, 16, 22]);
     assert.deepEqual(rows.map(r => r.compactions), rows.map(r => compactions.filter(c => c.prompt <= r.prompt).length));
     assert.deepEqual(manifest.postGc, scorePostGc(rows, manifest));
-    assert.ok(!existsSync(join(trial, "memory.svg")));
-    assert.ok(!existsSync(join(trial, "memory.html")));
-    execFileSync(process.execPath, [join(import.meta.dirname, "plot-memory.mjs"), trial]);
-    const svg = read("memory.svg");
-    assert.ok(read("memory.html").includes(svg));
-    assert.match(svg, /Forced GC for post-GC sampling affects peaks and GC timing/);
-    const panel = svg.split('<g id="post-gc">')[1];
-    assert.match(panel, /Completed prompts/);
-    assert.match(panel, /MiB per 1,000 prompts · Final post-GC heap:/);
-    for (const r of rows) assert.ok(panel.includes(`<title>Prompt ${r.prompt} · turn ${r.turn}`));
-    for (const c of compactions) assert.ok(panel.includes(`<title>Compaction ${c.compaction} · prompt ${c.prompt}</title>`));
+    assert.ok(manifest.gcTrace.files.length > 0);
+    for (const file of manifest.gcTrace.files) assert.ok(existsSync(join(trial, file)));
   }
   assert.equal(ids.size, 2);
   execFileSync(process.execPath, [...args, "--runs", "1", "--post-gc-every", "6"], { timeout: 30_000 });
@@ -108,7 +99,7 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
   assert.equal(JSON.parse(readFileSync(override, "utf8")).postGcEvery, 6);
 });
 
-test("lost or duplicated rows invalidate an otherwise finished run, not just its plot", { skip: !built }, async t => {
+test("lost or duplicated rows invalidate an otherwise finished run", { skip: !built }, async t => {
   const dir = mkdtempSync(join(tmpdir(), "pi-invalid-post-gc-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scenarioPath = join(dir, "one-prompt.yaml");

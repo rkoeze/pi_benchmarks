@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -9,7 +9,7 @@ import { loadScenario } from "../coding-agent-benchmark.mjs";
 import { comparisonReport } from "../rpc-text-baseline/timing.mjs";
 import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
 
-const root = resolve(import.meta.dirname, "../.."), plot = join(root, "scripts/plot-benchmark-comparison.mjs");
+const root = resolve(import.meta.dirname, "../.."), reportCli = join(import.meta.dirname, "report.mjs");
 const december = join(root, "benchmark_results/2026-12-10");
 const read = path => readFileSync(path, "utf8");
 function tempDir(t) {
@@ -41,12 +41,6 @@ function fixture(dir, panel, release, round, changes = {}, suite = suites[panel]
 }
 const timeout = { success: false, failure: "Timed out waiting for agent_settled", model: undefined, postGc: undefined, timing: undefined };
 
-// The readout and marks for one release (not the neighbouring releases that share its panel).
-function marks(svg, panel, release) {
-  const content = svg.split(`<g id="${panel}"`)[1].split('<g id="')[0];
-  return content.split(`<g><title>${release}: `)[1].split("</g>")[0];
-}
-
 test("a panel counts matching starts, including timeouts; settings differences and diagnostics are identified, not pooled", t => {
   const dir = tempDir(t), panel = "post-gc";
   const ref = fixture(dir, panel, a, 1);
@@ -67,11 +61,11 @@ test("a panel counts matching starts, including timeouts; settings differences a
   mkdirSync(join(dir, suites[panel], b, "run-1"), { recursive: true }); // empty, never started
   for (const p of ["rpc-text", "tool-timing"]) fixture(dir, p, a, 1);
   writeFileSync(join(dir, "benchmark-comparison.json"), JSON.stringify(batch));
-  const result = spawnSync(process.execPath, [plot, "--collect", dir], { encoding: "utf8" });
+  const result = spawnSync(process.execPath, [reportCli, "--collect", dir], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /Excluded tools\/memory\/comparison\/v1\.0\.0\/run-6: .*prompt:900/);
   const data = readJson(join(dir, suites[panel], "trials.json"));
-  assert.match(marks(read(join(dir, "benchmark-comparison.svg")), panel, a), /4\.125 .*min–max 1\.125–5\.125\); 3\/5 completed/);
+  assert.ok(read(join(dir, "README.md")).includes(`| ${a} | 3/5 | 4.125 | 1.125–5.125 |`));
   assert.equal(data.suite, suites[panel]);
   assert.deepEqual(data.trials.map(t => t.round), [1, 2, 3, 4, 5]);
   assert.deepEqual(data.trials.map(t => t.completedCompactions), [1, 2, 3, 4, 5]);
@@ -85,38 +79,33 @@ test("a panel counts matching starts, including timeouts; settings differences a
   assert.throws(() => collectPanel(dir, { ...batch, sources: { [panel]: `${suites[panel]}/${a}/run-6` } }, panel), /reference run/);
 });
 
-test("render independent panels on all batch releases, with gaps for failed, absent or undefined measurements", t => {
+test("report every release, distinguishing failures, absent trials and undefined measurements", t => {
   const dir = tempDir(t);
   writeFileSync(join(dir, "benchmark-comparison.json"), JSON.stringify(batch));
-  for (const release of [a, b, d]) fixture(dir, "rpc-text", release, 1); // no line across c
+  for (const release of [a, b, d]) fixture(dir, "rpc-text", release, 1);
   for (const release of [a, b]) fixture(dir, "post-gc", release, 1);
   fixture(dir, "post-gc", c, 1, { postGc: { finalMiB: 57, growthMiBPer1000Prompts: null } });
   fixture(dir, "tool-timing", c, 1);
   for (let n = 1; n <= 5; n++) {
     fixture(dir, "tool-timing", a, n, n === 2 || n === 5 ? timeout : {});
-    // A post-measurement validation failure can have saved values. They still must not produce bars.
+    // Measurements from failed validation must not contribute to the medians.
     fixture(dir, "tool-timing", b, n, n === 5 ? { success: false, failure: "Tool count mismatch" } : timeout);
   }
   // This invocation is not the timing-run-2 suite chosen for the tool panel.
   fixture(dir, "tool-timing", b, 1, {}, "tools/timing");
-  execFileSync(process.execPath, [plot, "--collect", dir]);
-  const svg = read(join(dir, "benchmark-comparison.svg"));
-  for (const panel of panels) for (const release of releases) assert.ok(marks(svg, panel, release).includes(`>${release}</text>`));
-  assert.match(marks(svg, "tool-timing", a), /First 251: 3\.12 ms; Last 251: 9\.25 ms; 3\/5 completed/);
-  assert.match(marks(svg, "tool-timing", a), /<rect class="early"/);
-  assert.match(marks(svg, "tool-timing", a), /<rect class="late"/);
-  assert.match(marks(svg, "tool-timing", b), /0\/5 completed/);
-  assert.match(marks(svg, "tool-timing", d), /0\/0 completed/);
-  assert.doesNotMatch(marks(svg, "tool-timing", b), /<rect/);
-  assert.match(marks(svg, "rpc-text", b), /1\/1 completed[\s\S]*class="whisker"/);
-  assert.match(marks(svg, "post-gc", b), /1\/1 completed[\s\S]*class="whisker"/);
-  assert.match(marks(svg, "post-gc", c), /1\/1 completed/);
-  assert.doesNotMatch(marks(svg, "post-gc", c), /class="dot"/);
-  assert.match(svg, /class="series" d="M[^M]+L[^M]+M/);
-  assert.match(svg, /GC every 125 prompts · 125–1,200/);
-  assert.equal(svg.match(/Node v22\.1/g).length, 1); // shared metadata once; differing hosts on their panels
-  assert.equal(svg.match(/>heap host</g).length, 1);
-  assert.equal(svg.match(/>timing host</g).length, 2);
+  execFileSync(process.execPath, [reportCli, "--collect", dir]);
+  const md = read(join(dir, "README.md"));
+  const rows = md.split(/^## /m).slice(1).map(section => section.split("\n").filter(line => line.startsWith("| v")));
+  assert.deepEqual(rows, [
+    [`| ${a} | 1/1 | 78 | 78–78 |`, `| ${b} | 1/1 | 78 | 78–78 |`, `| ${c} | 0/0 | — | — |`, `| ${d} | 1/1 | 78 | 78–78 |`],
+    [`| ${a} | 3/5 | 3.12 | 9.25 |`, `| ${b} | 0/5 | — | — |`, `| ${c} | 1/1 | 1.12 | 7.25 |`, `| ${d} | 0/0 | — | — |`],
+    [`| ${a} | 1/1 | 1.125 | 1.125–1.125 |`, `| ${b} | 1/1 | 1.125 | 1.125–1.125 |`, `| ${c} | 1/1 | — | — |`, `| ${d} | 0/0 | — | — |`],
+  ]);
+  assert.ok(md.includes("First 251 prompts (ms) | Last 251 prompts (ms)"));
+  assert.ok(md.includes("from prompt 125 to 1,200"));
+  assert.equal(md.match(/Node v22\.1/g).length, 1);
+  assert.equal(md.match(/heap host/g).length, 1);
+  assert.equal(md.match(/timing host/g).length, 2);
   const tools = readJson(join(dir, suites["tool-timing"], "trials.json"));
   assert.equal(tools.trials[0].elapsedMs, 78.123456789);
   assert.equal(tools.trials[0].firstQuarter.p50Ms, 1.12345);
@@ -124,7 +113,7 @@ test("render independent panels on all batch releases, with gaps for failed, abs
     [...Array(4).fill([null, null, null]), [78.123456789, 5.12345, 11.25]]);
 });
 
-test("render inputs must be records from the selected suite, not a summary or a sibling invocation", t => {
+test("report inputs must be records from the selected suite, not a summary or a sibling invocation", t => {
   const dir = tempDir(t), panel = "post-gc";
   fixture(dir, panel, a, 1);
   const data = collectPanel(dir, batch, panel);
@@ -139,7 +128,7 @@ test("render inputs must be records from the selected suite, not a summary or a 
   assert.throws(() => readPanel(dir, batch, panel), /duplicate trial/);
 });
 
-test("each published chart has a matching, runnable scenario definition", {
+test("each published dataset has a matching, runnable scenario definition", {
   skip: !existsSync(join(root, "vendor/pi/node_modules/yaml")),
 }, () => {
   const { sources, releases } = readJson(join(december, "benchmark-comparison.json"));
@@ -158,10 +147,9 @@ test("each published chart has a matching, runnable scenario definition", {
   }
 });
 
-test("the December 10 batch's 105 published records reproduce all three tables and the SVG without local manifests", t => {
+test("the December 10 batch's 105 published records reproduce the summaries and README without local manifests", t => {
   const dir = tempDir(t), config = "benchmark-comparison.json";
-  assert.match(read(join(december, "README.md")).trim(), /^!\[[^\]\n]+\]\(benchmark-comparison\.svg\)$/);
-  const publishedSvg = read(join(december, "benchmark-comparison.svg"));
+  const published = read(join(december, "README.md"));
   copyFileSync(join(december, config), join(dir, config));
   const { releases, sources } = readJson(join(dir, config));
   assert.deepEqual(releases, ["v1.3.0", "v1.4.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0", "v1.9.0"]);
@@ -181,19 +169,13 @@ test("the December 10 batch's 105 published records reproduce all three tables a
     const report = panel === "post-gc" ? postGcComparisonReport({ ...settings, scenario: settings.workload, runs: 5 }, groups) :
       comparisonReport(settings.workload, groups);
     assert.deepEqual(tableLines(report), tableLines(read(join(december, suite, "summary.md"))));
-    for (const name of ["summary.md", "trials.json"]) assert.ok(publishedSvg.includes(`href="${suite}/${name}"`));
+    for (const name of ["summary.md", "trials.json"]) assert.ok(published.includes(`](${suite}/${name})`));
   }
-  execFileSync(process.execPath, [plot, dir]);
-  const svg = read(join(dir, "benchmark-comparison.svg"));
-  assert.equal(svg, publishedSvg);
-  const rows = [...svg.matchAll(/<g id="([^"]+)" transform="translate\((\d+) (\d+)\)"/g)];
-  assert.deepEqual(rows.map(r => r[1]), panels);
-  const cardHeight = Number(svg.match(/<rect class="card"[^>]+height="([\d.]+)"/)[1]);
-  rows.slice(1).forEach((row, i) => {
-    assert.equal(row[2], rows[0][2]); // same left edge
-    assert.ok(Number(row[3]) >= Number(rows[i][3]) + cardHeight); // separate, non-overlapping rows
-  });
-  assert.match(marks(svg, "rpc-text", "v1.9.0"), /79 ms \(min–max 78–82\); 5\/5 completed/);
-  assert.match(marks(svg, "tool-timing", "v1.9.0"), /First 500: 1\.90 ms; Last 500: 6\.24 ms; 5\/5 completed/);
-  assert.match(marks(svg, "post-gc", "v1.9.0"), /9\.969 MiB per 1,000 prompts \(min–max 9\.967–9\.980\); 5\/5 completed/);
+  execFileSync(process.execPath, [reportCli, dir]);
+  const md = read(join(dir, "README.md"));
+  assert.equal(md, published);
+  assert.deepEqual(md.split("\n").filter(line => line.startsWith("| v1.9.0 |")), [
+    "| v1.9.0 | 5/5 | 79 | 78–82 |", "| v1.9.0 | 5/5 | 1.90 | 6.24 |", "| v1.9.0 | 5/5 | 9.969 | 9.967–9.980 |",
+  ]);
+  assert.deepEqual(readdirSync(dir).sort(), ["README.md", config, ...panels.map(p => sources[p].split("/")[0])].sort());
 });
