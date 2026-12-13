@@ -43,15 +43,16 @@ async function runRpcScenario(args, options, manifest, requireClient) {
   const child = spawn(process.execPath, args, { ...options, stdio: ["pipe", "pipe", "inherit"] });
   const { scenario, snapshots, postGcEvery } = manifest;
   const timing = manifest.measurement === "timing" ? { elapsedMs: 0, promptMs: [] } : undefined;
+  // Count the events Pi already sends, without installing workload observers in the child.
+  const counts = { prompts: 0, turns: 0, toolCalls: 0, compactions: 0 };
+  if (!timing) counts.compactionAttempts = 0;
+  manifest.counts = counts;
   let firstSentAt;
-  let turns = 0;
-  let toolCalls = 0;
   let pending;
   let failure;
   let killTimer;
   let closing = false;
   let activeCompaction;
-  let completedCompactions = 0;
   let requestId = 0;
 
   function complete(data) {
@@ -96,24 +97,29 @@ async function runRpcScenario(args, options, manifest, requireClient) {
           timing.promptMs.push(settledAt - pending.sentAt);
           timing.elapsedMs = settledAt - firstSentAt;
         }
+        counts.prompts++;
+        if (counts.toolCalls !== counts.prompts * scenario.toolCallsPerPrompt || counts.turns !== counts.prompts + counts.toolCalls) {
+          throw new Error(`Unexpected workload at prompt ${counts.prompts}: ${counts.turns} turns, ${counts.toolCalls} tool calls`);
+        }
         complete();
-      } else if (timing && event.type === "turn_end") {
+      } else if (event.type === "turn_end") {
         check(event.message?.role === "assistant" && ["stop", "toolUse"].includes(event.message.stopReason),
           event.message?.errorMessage ?? "Unexpected turn outcome");
-        turns++;
-      } else if (timing && event.type === "tool_execution_end") {
+        counts.turns++;
+      } else if (event.type === "tool_execution_end") {
         check(event.isError === false, `Tool ${event.toolName} failed`);
-        toolCalls++;
+        counts.toolCalls++;
       } else if (event.type === "extension_error") {
         throw new Error(`Extension error (${event.event}): ${event.error}`);
       } else if (event.type === "compaction_start") {
         check(!activeCompaction, "Unpaired compaction_start");
         activeCompaction = event.reason;
+        if (!timing) counts.compactionAttempts++;
       } else if (event.type === "compaction_end") {
         check(activeCompaction && activeCompaction === event.reason, "Unpaired compaction_end");
         check(event.aborted === false && !event.errorMessage && event.result, event.errorMessage ?? "Compaction failed");
         activeCompaction = undefined;
-        completedCompactions++;
+        counts.compactions++;
       } else if (event.type.startsWith("auto_retry_") || event.type.startsWith("summarization_retry_")) {
         throw new Error(`Unexpected retry: ${event.type}`);
       } else if (event.type === "extension_ui_request") {
@@ -155,16 +161,17 @@ async function runRpcScenario(args, options, manifest, requireClient) {
     if (timing) manifest.model = state.model;
     if (remaining.size) await snapshot("ready");
     for (let prompt = 1; prompt <= scenario.promptCount; prompt++) {
-      const compactionsBefore = completedCompactions;
+      const compactionsBefore = counts.compactions;
       const message = payload(scenario.prompt.bytes, scenario.seed, "prompt", prompt);
       await sendRpcCommand({ type: "prompt", message }, "started");
       // A started prompt completes on agent_settled. Measure before any snapshot at the same prompt.
       if (postGcEvery && (prompt % postGcEvery === 0 || prompt === scenario.promptCount)) {
-        await sendRpcCommand({ type: "prompt", message: "/memory-benchmark-post-gc" }, "handled");
+        const checkpoint = { prompt: counts.prompts, turn: counts.turns, compactions: counts.compactions };
+        await sendRpcCommand({ type: "prompt", message: `/memory-benchmark-post-gc ${JSON.stringify(checkpoint)}` }, "handled");
       }
       if (remaining.size) {
         await snapshot(`prompt:${prompt}`);
-        for (let ordinal = compactionsBefore + 1; ordinal <= completedCompactions; ordinal++) {
+        for (let ordinal = compactionsBefore + 1; ordinal <= counts.compactions; ordinal++) {
           await snapshot(`compaction:${ordinal}`);
         }
       }
@@ -179,13 +186,10 @@ async function runRpcScenario(args, options, manifest, requireClient) {
   await exited;
   clearTimeout(shutdownTimer);
   clearTimeout(killTimer);
-  if (timing) manifest.counts = { prompts: timing.promptMs.length, turns, toolCalls, compactions: completedCompactions };
   if (failure) throw failure;
   check(manifest.exit.code === 0 && !manifest.exit.signal, `Pi failed to exit cleanly: ${JSON.stringify(manifest.exit)}`);
-  if (timing) {
-    manifest.finished = true;
-    return timing;
-  }
+  manifest.finished = true;
+  return timing;
 }
 
 export function createRunDirectory(resultsDir, name) {
@@ -204,9 +208,10 @@ function piHead(piRoot) {
 }
 
 export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scenarioPath, scenario, extensionPath, summarizeTiming,
-  measurement = "memory", snapshots = [], traceGc = false, postGcEvery, rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
+  measurement = "memory", snapshots = [], traceGc = false, diagnostics = false, postGcEvery,
+  rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
   const timingOnly = measurement === "timing";
-  check(!timingOnly || (!snapshots.length && !traceGc && postGcEvery === undefined), "Timing runs cannot collect heap profiles");
+  check(!timingOnly || (!snapshots.length && !traceGc && !diagnostics && postGcEvery === undefined), "Timing runs cannot collect heap profiles");
   const cliPath = join(piRoot, "packages/coding-agent/dist/cli.js");
   check(existsSync(cliPath), "Build Pi first: cd vendor/pi && npm ci --ignore-scripts && npm run build");
   const requireClient = createRequire(join(rpcClientRoot, "package.json"));
@@ -216,6 +221,7 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
     host: `${hostname()} · ${type()} ${release()} ${process.arch} (${cpus()[0]?.model ?? "unknown CPU"})`,
     nodeExecutable: process.execPath, requestedModel: "faux/faux-1",
     piVersion, piRevision, rpcClientRevision, measurement, postGcEvery,
+    ...(!timingOnly && { diagnostics: diagnostics || !postGcEvery || traceGc || snapshots.length > 0 }),
     cliPath, builtins, snapshots, ...(traceGc ? { gcTrace: {} } : {}), success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
       toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt },
@@ -261,7 +267,12 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
     error = caught;
   } finally {
     try {
-      if (existsSync(statePath)) Object.assign(manifest, JSON.parse(readFileSync(statePath, "utf8")));
+      if (!timingOnly) {
+        const { counts, ...worker } = JSON.parse(readFileSync(statePath, "utf8"));
+        Object.assign(manifest, worker);
+        // Worker metadata supplements, but never replaces, the RPC workload counts.
+        manifest.counts = { ...counts, ...manifest.counts };
+      }
       if (traceGc) {
         manifest.gcTrace.files = readdirSync(outDir).filter(name => /^gc-trace\.\d+\.json$/.test(name))
           .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));

@@ -28,7 +28,7 @@ function parseSnapshotSelectors(value, promptCount) {
 async function main() {
   const { values } = parseArgs({ args: process.argv.slice(2), options: {
     scenario: { type: "string" }, "out-dir": { type: "string" }, snapshots: { type: "string" },
-    "trace-gc": { type: "boolean" }, "post-gc-every": { type: "string" }, runs: { type: "string" },
+    "trace-gc": { type: "boolean" }, diagnostics: { type: "boolean" }, "post-gc-every": { type: "string" }, runs: { type: "string" },
     help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
@@ -36,6 +36,8 @@ async function main() {
       `Default scenario: ${defaultScenario}.\n` +
       "  --post-gc-every N   Measure post-GC heap every N settled prompts and at the final prompt (overrides scenario.postGcEvery)\n" +
       "  --runs N     Fresh processes per version, in rotating order (overrides scenario.runs; default 1)\n" +
+      "  --diagnostics  Add per-turn and compaction checkpoints to post-GC runs (affects heap measurements)\n" +
+      "                 Enabled automatically for traces, snapshots and runs without post-GC sampling.\n" +
       "  --trace-gc   Write V8 GC trace events to gc-trace.*.json (does not itself force GC)\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
       "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
@@ -54,7 +56,8 @@ async function main() {
   const snapshots = parseSnapshotSelectors(values.snapshots, scenario.promptCount);
   const traceGc = values["trace-gc"] ?? false;
   check(!traceGc || !/\$\{(?:pid|rotation)\}/.test(resultsDir), "GC trace output directory cannot contain ${pid} or ${rotation}");
-  const options = { scenarioPath, scenario, snapshots, traceGc, postGcEvery, extensionPath: join(import.meta.dirname, "memory-extension.mjs") };
+  const options = { scenarioPath, scenario, snapshots, traceGc, postGcEvery, diagnostics: values.diagnostics,
+    extensionPath: join(import.meta.dirname, "memory-extension.mjs") };
   const targets = piTargets(scenario);
   const suite = postGcEvery || runs > 1 ? createRunDirectory(resultsDir, "comparison") : undefined;
   const builds = mkdtempSync(join(tmpdir(), "pi-memory-builds-"));

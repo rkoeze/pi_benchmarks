@@ -77,6 +77,19 @@ test("a panel counts matching starts, including timeouts; settings differences a
   assert.throws(() => collectPanel(dir, { ...batch, sources: { [panel]: `${suites[panel]}/${a}/run-6` } }, panel), /reference run/);
 });
 
+test("sampler-only post-GC results cannot be pooled with diagnostic or legacy checkpoints", t => {
+  const dir = tempDir(t), panel = "post-gc";
+  fixture(dir, panel, a, 1, { diagnostics: false });
+  fixture(dir, panel, a, 2, { diagnostics: true });
+  fixture(dir, panel, a, 3); // Legacy manifests predate the diagnostics flag.
+  const data = collectPanel(dir, batch, panel);
+  assert.equal(data.settings.diagnostics, false);
+  assert.deepEqual(data.trials.map(t => t.round), [1]);
+  assert.deepEqual(data.excluded.map(e => e.run), [`${a}/run-2`, `${a}/run-3`]);
+  const sources = { [panel]: `${suites[panel]}/${a}/run-2` };
+  assert.throws(() => collectPanel(dir, { ...batch, sources }, panel), /wrong profiling settings/);
+});
+
 test("report every release, distinguishing failures, absent trials and undefined measurements", t => {
   const dir = tempDir(t);
   writeFileSync(join(dir, "benchmark-comparison.json"), JSON.stringify(batch));

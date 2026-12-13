@@ -83,6 +83,7 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
     ids.add(manifest.sessionId);
     assert.equal(manifest.success, true);
     assert.equal(manifest.postGcEvery, 4);
+    assert.equal(manifest.diagnostics, true); // GC traces need the per-turn timeline.
     const { prompts, turns, toolCalls, conversationRequests, snapshots } = manifest.counts;
     assert.deepEqual({ prompts, turns, toolCalls, conversationRequests, snapshots }, { prompts: 11, turns: 22, toolCalls: 11, conversationRequests: 22, snapshots: 0 });
     const records = jsonl("checkpoints.jsonl");
@@ -102,8 +103,74 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
   assert.equal(ids.size, 2);
   assert.equal(readFileSync(join(suite, "summary.md"), "utf8"), postGcComparisonReport([version], trials));
   execFileSync(process.execPath, [...args, "--runs", "1", "--post-gc-every", "6"], { timeout: 30_000 });
-  const override = join(suite + "-run-2", version, "run-1", "manifest.json");
-  assert.equal(JSON.parse(readFileSync(override, "utf8")).postGcEvery, 6);
+  const lean = join(suite + "-run-2", version, "run-1");
+  const manifest = JSON.parse(readFileSync(join(lean, "manifest.json"), "utf8"));
+  assert.equal(manifest.postGcEvery, 6);
+  assert.equal(manifest.diagnostics, false);
+  assert.deepEqual(readdirSync(lean).sort(), ["manifest.json", "post-gc.jsonl"]);
+  const rows = readFileSync(join(lean, "post-gc.jsonl"), "utf8").trimEnd().split("\n").map(JSON.parse);
+  assert.deepEqual(rows.map(r => [r.prompt, r.turn]), [[6, 12], [11, 22]]);
+  assert.ok(rows.at(-1).compactions > 0);
+  assert.equal(rows.at(-1).compactions, manifest.counts.compactions);
+  assert.equal(manifest.counts.conversationRequests, 22);
+  assert.deepEqual(manifest.postGc, scorePostGc(rows, manifest));
+
+  execFileSync(process.execPath, [...args, "--runs", "1", "--diagnostics"], { timeout: 30_000 });
+  const diagnostic = join(suite + "-run-3", version, "run-1");
+  assert.equal(JSON.parse(readFileSync(join(diagnostic, "manifest.json"), "utf8")).diagnostics, true);
+  const records = readFileSync(join(diagnostic, "checkpoints.jsonl"), "utf8").trimEnd().split("\n").map(JSON.parse);
+  assert.equal(records.filter(r => r.event === "turn_end").length, 22);
+});
+
+test("post-GC runs count RPC events without child workload hooks or trusting worker totals", { skip: !built }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), "pi-sampler-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scenarioPath = join(root, "scenarios/post-gc-heap-growth.yaml");
+  const scenario = loadScenario(scenarioPath);
+  delete scenario.piVersions;
+  scenario.promptCount = 3;
+  scenario.toolCallsPerPrompt = 2;
+  const [target] = piTargets(scenario);
+  const extensionPath = join(dir, "sampler.mjs");
+  writeFileSync(extensionPath, `
+    import memory from ${JSON.stringify(join(import.meta.dirname, "memory-extension.mjs"))};
+    import { readFileSync, writeFileSync } from "node:fs";
+    export default async pi => {
+      await memory({ ...pi, on(name, handler) {
+        if (["turn_end", "tool_execution_end", "agent_settled", "session_before_compact"].includes(name)) {
+          throw new Error("Unexpected workload observer: " + name);
+        }
+        pi.on(name, handler);
+      } });
+      pi.on("session_shutdown", () => {
+        const path = process.env.PI_MEMORY_BENCHMARK_STATE;
+        const state = JSON.parse(readFileSync(path, "utf8"));
+        Object.assign(state.counts, { prompts: 0, turns: 0, toolCalls: 0, compactions: 99 });
+        writeFileSync(path, JSON.stringify(state));
+      });
+    };`);
+  const manifest = await runBenchmark({ ...target, scenarioPath, scenario, outDir: dir, postGcEvery: 2, extensionPath });
+  const { prompts, turns, toolCalls, compactions, providerRequests } = manifest.counts;
+  assert.deepEqual({ prompts, turns, toolCalls, compactions, providerRequests },
+    { prompts: 3, turns: 9, toolCalls: 6, compactions: 0, providerRequests: 9 });
+  const samples = readFileSync(join(dir, "post-gc.jsonl"), "utf8").trimEnd().split("\n").map(JSON.parse);
+  assert.deepEqual(samples.map(r => [r.prompt, r.turn, r.compactions]), [[2, 6, 0], [3, 9, 0]]);
+});
+
+test("a tool error reported over RPC invalidates a sampler-only run", { skip: !built }, async t => {
+  const outDir = mkdtempSync(join(tmpdir(), "pi-failed-tool-"));
+  t.after(() => rmSync(outDir, { recursive: true, force: true }));
+  const scenarioPath = join(root, "scenarios/post-gc-heap-growth.yaml");
+  const scenario = loadScenario(scenarioPath);
+  delete scenario.piVersions;
+  scenario.promptCount = 1;
+  scenario.tools.fixture_read.stringArgs = ["missing_arg"]; // The fixture sends only `path`.
+  const [target] = piTargets(scenario);
+  const extensionPath = join(import.meta.dirname, "memory-extension.mjs");
+  await assert.rejects(runBenchmark({ ...target, scenarioPath, scenario, outDir, postGcEvery: 1, extensionPath }), /Tool fixture_read failed/);
+  const manifest = JSON.parse(readFileSync(join(outDir, "manifest.json"), "utf8"));
+  assert.equal(manifest.success, false);
+  assert.equal(manifest.postGc, undefined);
 });
 
 test("lost or duplicated rows invalidate an otherwise finished run", { skip: !built }, async t => {

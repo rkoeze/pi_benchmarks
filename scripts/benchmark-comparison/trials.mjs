@@ -22,6 +22,8 @@ function settingsOf(m, legacyHost) {
     host: m.host ?? legacyHost ?? null, nodeVersion: m.nodeVersion, nodeExecutable: m.nodeExecutable ?? null,
     rpcClientRevision: m.rpcClientRevision, model: modelId(m),
     workload, builtins: m.builtins, measurement: m.measurement,
+    // Historical runs always collected turn checkpoints. Keep them separate from sampler-only runs.
+    ...(m.diagnostics !== undefined && { diagnostics: m.diagnostics }),
     postGcEvery: m.postGcEvery ?? null, traceGc: Boolean(m.gcTrace), snapshots: m.snapshots,
   };
 }
@@ -39,7 +41,7 @@ function checkSettings(panel, s, source) {
     throw new Error(`${source}: reference run has the wrong workload for ${panel}`);
   }
   if (s.measurement !== (heap ? "memory" : "timing") || !intervalMatches ||
-      s.traceGc || !Array.isArray(s.snapshots) || s.snapshots.length !== 0) {
+      s.diagnostics || s.traceGc || !Array.isArray(s.snapshots) || s.snapshots.length !== 0) {
     throw new Error(`${source}: reference run has the wrong profiling settings for ${panel}`);
   }
 }

@@ -16,11 +16,11 @@ export default async function memoryBenchmark(pi) {
   const { PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath,
     PI_MEMORY_BENCHMARK_STATE: statePath } = process.env;
   const { estimateTokens, SettingsManager } = await import(pathToFileURL(join(piRoot, "packages/coding-agent/dist/index.js")).href);
-  const { scenario, snapshots, gcTrace, postGcEvery } = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const { scenario, snapshots, gcTrace, postGcEvery, diagnostics } = JSON.parse(readFileSync(manifestPath, "utf8"));
   const outDir = dirname(manifestPath);
   const fixture = await registerFixture(pi, piRoot, scenario);
   const counts = {
-    prompts: 0, turns: 0, toolCalls: 0, compactions: 0, compactionAttempts: 0,
+    ...(diagnostics && { prompts: 0, turns: 0, toolCalls: 0, compactions: 0, compactionAttempts: 0 }),
     get summaryRequests() { return fixture.summaryRequests; },
     get conversationRequests() { return this.providerRequests - this.summaryRequests; },
     get providerRequests() { return fixture.providerRequests; },
@@ -32,12 +32,11 @@ export default async function memoryBenchmark(pi) {
   let baseline;
   let sequence = 0;
   let currentCompaction;
-  let finished = false;
   let failure;
   let runtime;
 
   function saveState() {
-    writeFileSync(statePath, `${JSON.stringify({ ...runtime, counts, finished, failure })}\n`);
+    writeFileSync(statePath, `${JSON.stringify({ ...runtime, counts, failure })}\n`);
   }
 
   function fail(error) {
@@ -64,12 +63,14 @@ export default async function memoryBenchmark(pi) {
   }
 
   on("session_start", (_event, ctx) => {
-    writer = openSync(join(outDir, "checkpoints.jsonl"), "wx");
     if (postGcEvery) postGcWriter = openSync(join(outDir, "post-gc.jsonl"), "wx");
-    baseline = performance.now();
+    if (diagnostics) {
+      writer = openSync(join(outDir, "checkpoints.jsonl"), "wx");
+      baseline = performance.now();
+    }
     // Trace event timestamps use the hrtime clock, in microseconds.
     const readyUs = gcTrace ? Number(process.hrtime.bigint() / 1_000n) : undefined;
-    const measurement = sample();
+    if (diagnostics) record("ready", sample());
     fixture.sessionId = ctx.sessionManager.getSessionId();
     // Use Pi's resolver rather than copying its token/retry/cache-warming defaults.
     const settings = SettingsManager.inMemory(pi.getSettings());
@@ -78,21 +79,42 @@ export default async function memoryBenchmark(pi) {
       retrySettings: settings.getRetrySettings(), cacheWarming: settings.getCacheWarmingMode(),
       payloadGenerator: "sha256-seeded-xorshift32-printable-ascii-v1", streamChunkTokens: 4, cacheRetention: "none",
       timestampPolicy: "Wait for Date.now() to exceed the last compaction timestamp only on a reproduced boundary" };
-    record("ready", measurement);
-    saveState();
   });
 
-  on("tool_execution_end", (event) => {
-    if (event.isError) throw new Error(`Tool ${event.toolName} failed: ${event.result.content[0]?.text ?? "unknown error"}`);
-    counts.toolCalls++;
+  pi.on("session_shutdown", (_event, ctx) => {
+    try {
+      if (writer !== undefined) closeSync(writer);
+      if (postGcWriter !== undefined) closeSync(postGcWriter);
+    } finally {
+      counts.sessionEntries = ctx.sessionManager.getEntries().length;
+      saveState();
+    }
   });
+
+  if (postGcEvery) pi.registerCommand("memory-benchmark-post-gc", {
+    description: "Measure heap retained after an idle GC",
+    async handler(args, ctx) {
+      try {
+        await waitForIdleTurn(ctx);
+        globalThis.gc();
+        const heapBytes = process.memoryUsage().heapUsed;
+        // Decode the driver's checkpoint only after sampling the heap.
+        const { prompt, turn, compactions } = JSON.parse(args);
+        writeFileSync(postGcWriter, `${JSON.stringify({ prompt, turn, compactions, heapBytes })}\n`);
+      } catch (error) { fail(error); }
+    },
+  });
+
+  // Even an empty turn_end hook makes Pi build a session preview on every turn.
+  if (!diagnostics) {
+    pi.on("session_compact", event => fixture.compacted(event.compactionEntry));
+    return;
+  }
 
   on("turn_end", (event) => {
     const measurement = sample();
-    if (event.outcome !== "completed" || !["stop", "toolUse"].includes(event.message.stopReason)) {
-      throw new Error(event.message.errorMessage ?? `Turn ended with ${event.message.stopReason} (${event.outcome})`);
-    }
     counts.turns++;
+    counts.toolCalls += event.toolResults.length;
     record("turn_end", measurement, { toolResultCount: event.toolResults.length, usageTokens: event.message.usage.totalTokens,
       inputTokens: event.message.usage.input, outputTokens: event.message.usage.output,
       cacheReadTokens: event.message.usage.cacheRead, cacheWriteTokens: event.message.usage.cacheWrite,
@@ -125,38 +147,12 @@ export default async function memoryBenchmark(pi) {
     throw new Error(event.errorMessage ?? "Compaction aborted");
   });
 
-  on("agent_settled", (event, ctx) => {
-    const { prompt } = fixture;
-    const measurement = prompt === scenario.promptCount ? sample() : undefined;
-    if (event.aborted) throw new Error(`Prompt ${prompt} aborted`);
+  on("agent_settled", (_event, ctx) => {
     if (++counts.prompts === scenario.promptCount) {
+      const measurement = sample();
       counts.sessionEntries = ctx.sessionManager.getEntries().length;
       record("finished", measurement, counts);
-      finished = true;
-      saveState();
     }
-  });
-
-  pi.on("session_shutdown", (_event, ctx) => {
-    try {
-      if (writer !== undefined) closeSync(writer);
-      if (postGcWriter !== undefined) closeSync(postGcWriter);
-    } finally {
-      if (!finished) counts.sessionEntries = ctx.sessionManager.getEntries().length;
-      saveState();
-    }
-  });
-
-  if (postGcEvery) pi.registerCommand("memory-benchmark-post-gc", {
-    description: "Measure heap retained after an idle GC",
-    async handler(_args, ctx) {
-      try {
-        await waitForIdleTurn(ctx);
-        globalThis.gc();
-        const heapBytes = process.memoryUsage().heapUsed;
-        writeFileSync(postGcWriter, `${JSON.stringify({ prompt: counts.prompts, turn: counts.turns, compactions: counts.compactions, heapBytes })}\n`);
-      } catch (error) { fail(error); }
-    },
   });
 
   if (!snapshots.length) return;
