@@ -2,6 +2,33 @@
 
 Compare the change that skips unused image encodings (`f4e6b6e9f`) with its parent (`fa1dfe547`) on seven image cases. Measure prompt latency and throughput in a 100-prompt session, and peak resident set size (RSS) in a fresh Pi process handling one prompt. Both scenarios attach images directly to RPC prompts. A developer should be able to add an image workload by writing scenario YAML and supplying its images. [Pi change](https://github.com/rkoeze/pi/commit/f4e6b6e9fdf46f4736577f4e216e41ef64a00edf)
 
+## Run and replay the comparison
+
+From the repository root, initialize `vendor/pi` and install its locked dependencies if needed (`git submodule update --init vendor/pi` and `npm ci --ignore-scripts --prefix vendor/pi`). Run the templates sequentially on the same host:
+
+```sh
+out=benchmark_results/$(date -u +%F)
+node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-peak-rss.yaml --out-dir "$out"
+node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-timing.yaml --out-dir "$out"
+```
+
+Add `--runs 1` to each command for a single paired round. Each case gets a `timing/` suite (`timing-run-2/` on a rerun) with `summary.md` and `trials.json`. Verification uses disposable processes; a failed check records one failed attempt for the affected target without measuring an invalid workload. To add a local image to both templates, add a `file:` entry to [the shared case list](../scenarios/fixtures/image-resize-cases.yaml). The path is relative to that list. Optional `expect` fields assert pass-through, output dimensions or the byte-only JPEG fallback quality.
+
+Select the cases for a dated report in `$out/benchmark-comparison.json`. Use the `<name>-<case-id>` keys in display order, pointing to one reference trial per suite. For example, this selects just the peak-RSS control and one image:
+
+```json
+{
+  "date": "2026-12-13 UTC",
+  "releases": ["fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00", "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"],
+  "sources": {
+    "image-rpc-prompt-peak-rss-no-image": "image-rpc-prompt-peak-rss-no-image/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-one-pixel-over": "image-rpc-prompt-peak-rss-one-pixel-over/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1"
+  }
+}
+```
+
+Set `date` to the actual batch date. Include each scenario's control for same-revision deltas. Run `node scripts/benchmark-comparison/report.mjs "$out"` to regenerate the README and summaries from `trials.json` alone. Add `--collect` to rebuild the JSON from the original manifests instead.
+
 ## Image scenario filenames and report labels
 
 Give each planned template in `scenarios/` an `image-` filename and use its filename stem as the YAML `name`. Set its `label` to the report heading below so readers can see where the image enters Pi and what the benchmark measures.
@@ -33,7 +60,7 @@ Implement this once in the shared `piTargets` resolver used by the existing benc
 
 ## Defining image inputs in YAML
 
-Today the RPC driver sends a text message. Extend it once to attach images declared in scenario YAML. After that, copy the RPC baseline, give it a distinct name, and declare its image inputs. The following fragment includes a file-backed case to illustrate how to supply a new image.
+To define another image workload, copy the RPC baseline, give it a distinct name, and declare its model limits and image inputs. The following fragment includes a file-backed case to illustrate how to supply a new image.
 
 ```yaml
 name: image-rpc-prompt-timing

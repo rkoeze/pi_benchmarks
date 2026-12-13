@@ -1,0 +1,24 @@
+# Run: node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-peak-rss.yaml
+version: 1
+name: image-rpc-prompt-peak-rss
+label: Prompt image · peak RSS
+measurement: timing
+piVersions:
+  - "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00"
+  - "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"
+runs: 5
+promptCount: 1
+peakRss: true
+toolCallsPerPrompt: 0
+seed: 42
+
+prompt: { bytes: 32 }
+finalResponse: { bytes: 256 }
+compaction: { enabled: false }
+model:
+  inputLimits:
+    images:
+      resize: { maxWidth: 1568, maxHeight: 1568, maxBytes: 524288, jpegQuality: 75 }
+imageInputs:
+  placement: prompt
+  casesFile: ./fixtures/image-resize-cases.yaml

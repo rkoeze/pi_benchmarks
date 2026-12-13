@@ -1,0 +1,29 @@
+- id: at-limit
+  label: Image pass-through (at pixel limit)
+  generate: { pattern: tiles, format: png, width: 1568, height: 1568 }
+  expect: { passThrough: true }
+- id: one-pixel-over
+  label: One pixel over
+  generate: { pattern: tiles, format: png, width: 1569, height: 1568 }
+  expect: { width: 1568, height: 1567 }
+- { id: no-image, label: "No image (control)", control: true }
+- id: below-limit
+  label: Image pass-through (below limit)
+  generate: { pattern: tiles, format: png, width: 640, height: 480 }
+  expect: { passThrough: true }
+- id: moderate-downscale
+  label: Moderate downscale
+  generate: { pattern: grainy-gradient, format: jpeg, width: 2352, height: 1560 }
+  expect: { width: 1568, height: 1040 }
+- id: large-downscale
+  label: Large downscale
+  generate: { pattern: grainy-gradient, format: jpeg, width: 4704, height: 3120 }
+  expect: { width: 1568, height: 1040 }
+- id: byte-limit-only
+  label: Byte limit only
+  generate: { pattern: noise, format: png, width: 720, height: 480 }
+  expect: { width: 720, height: 480, jpegQuality: 55 }
+- id: repeated-downsizing
+  label: Repeated downsizing
+  generate: { pattern: noise, format: png, width: 1568, height: 1568 }
+  expect: { width: 882, height: 882 }

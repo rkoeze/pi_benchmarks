@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { range, trialsByRelease } from "../coding-agent-benchmark-suite.mjs";
+import { checkPeakRss, range, trialsByRelease, workloadName } from "../coding-agent-benchmark-suite.mjs";
 
 export const panels = ["rpc-text", "tool-timing", "post-gc"];
 export const readJson = path => JSON.parse(readFileSync(path, "utf8"));
@@ -22,6 +22,7 @@ function settingsOf(m, legacyHost) {
     host: m.host ?? legacyHost ?? null, nodeVersion: m.nodeVersion, nodeExecutable: m.nodeExecutable ?? null,
     rpcClientRevision: m.rpcClientRevision, model: modelId(m),
     workload, builtins: m.builtins, measurement: m.measurement,
+    ...(workload.imageCase && { scenarioPath: m.scenarioPath, photonVersion: m.photonVersion }),
     // Historical runs always collected turn checkpoints. Keep them separate from sampler-only runs.
     ...(m.diagnostics !== undefined && { diagnostics: m.diagnostics }),
     postGcEvery: m.postGcEvery ?? null, traceGc: Boolean(m.gcTrace), snapshots: m.snapshots,
@@ -29,15 +30,22 @@ function settingsOf(m, legacyHost) {
 }
 
 function checkSettings(panel, s, source) {
-  const heap = panel === "post-gc", text = panel === "rpc-text";
   const w = s.workload;
+  const heap = panel === "post-gc", image = w.imageCase;
+  const noTools = panel === "rpc-text" || Boolean(image);
+  if (image) {
+    if (panel !== workloadName(w) || !s.scenarioPath || !s.photonVersion || !w.model?.inputLimits?.images?.resize ||
+        (w.peakRss && w.promptCount !== 1) || (!image.control && !image.input?.sha256)) {
+      throw new Error(`${source}: invalid image settings for ${panel}`);
+    }
+  } else if (!panels.includes(panel)) throw new Error(`${source}: unknown panel ${panel}`);
   for (const key of ["host", "nodeVersion", "rpcClientRevision", "model"]) {
     if (typeof s[key] !== "string" || !s[key]) throw new Error(`${source}: missing ${key}`);
   }
   const positive = n => Number.isSafeInteger(n) && n > 0;
-  const callsMatch = text ? w.toolCallsPerPrompt === 0 : positive(w.toolCallsPerPrompt);
+  const callsMatch = noTools ? w.toolCallsPerPrompt === 0 : positive(w.toolCallsPerPrompt);
   const intervalMatches = heap ? positive(s.postGcEvery) : s.postGcEvery === null;
-  if (!positive(w.promptCount) || !callsMatch || w.compaction?.enabled !== (panel !== "rpc-text")) {
+  if (!positive(w.promptCount) || !callsMatch || w.compaction?.enabled !== !noTools) {
     throw new Error(`${source}: reference run has the wrong workload for ${panel}`);
   }
   if (s.measurement !== (heap ? "memory" : "timing") || !intervalMatches ||
@@ -63,6 +71,8 @@ function record(panel, m, round) {
     panel, piVersion: m.piVersion, piRevision: m.piRevision, round,
     outcome: m.success === true ? "completed" : m.endedAt || m.failure ? "failed" : "incomplete",
     failure: m.failure ?? null, completedCompactions: m.counts?.compactions ?? null,
+    ...(m.scenario.imageCase && { imageVerification: m.imageVerification, counts: m.counts }),
+    ...(m.scenario.peakRss && { peakRssKiB: m.peakRssKiB ?? null }),
   };
   if (panel === "post-gc") return { ...trial,
     growthMiBPer1000Prompts: m.postGc?.growthMiBPer1000Prompts ?? null, finalMiB: m.postGc?.finalMiB ?? null,
@@ -109,7 +119,7 @@ export function collectPanel(dir, batch, panel) {
       trials.push(record(panel, m, round));
     }
   }
-  return { panel, suite, settings, trials, excluded };
+  return validatePanel({ panel, suite, settings, trials, excluded });
 }
 
 export function readPanel(dir, batch, panel) {
@@ -129,16 +139,37 @@ export function readPanel(dir, batch, panel) {
   }
   const selectedRun = `${basename(dirname(source))}/${basename(source)}`;
   if (seen.size && !seen.has(selectedRun)) throw new Error(`${path}: selected reference ${source} is not in this settings group. Re-export with --collect.`);
+  return validatePanel(data);
+}
+
+function validatePanel(data) {
+  const { imageCase, promptCount, peakRss } = data.settings.workload;
+  if (!imageCase) return data;
+  let reference;
+  for (const trial of data.trials) {
+    if (trial.outcome !== "completed") continue;
+    const { counts, imageVerification: verified } = trial;
+    if (counts?.prompts !== promptCount || counts.turns !== promptCount || counts.toolCalls !== 0 || counts.compactions !== 0 ||
+        verified?.failure || verified?.imageCount !== (imageCase.control ? 0 : 1) ||
+        (imageCase.control ? verified.output !== null : !verified.output?.sha256) ||
+        (reference && !isDeepStrictEqual(verified, reference))) {
+      throw new Error(`${data.panel}: invalid or mismatched image trial ${trial.piVersion}/run-${trial.round}`);
+    }
+    reference ??= verified;
+    if (peakRss) checkPeakRss(trial.peakRssKiB);
+  }
   return data;
 }
 
-export function summarizePanel({ panel, trials }, releases) {
+export function summarizePanel({ panel, trials, settings }, releases) {
   return trialsByRelease(releases, trials).map(({ release, started, completed }) => {
     const counts = { release, completed: completed.length, attempts: started };
     if (panel === "tool-timing") return { ...counts,
       first: range(completed.map(t => t.firstQuarter?.p50Ms))?.median ?? null,
       last: range(completed.map(t => t.lastQuarter?.p50Ms))?.median ?? null,
     };
-    return { ...counts, range: range(completed.map(t => panel === "rpc-text" ? t.elapsedMs : t.growthMiBPer1000Prompts)) };
+    const metric = panel === "post-gc" ? t => t.growthMiBPer1000Prompts :
+      settings?.workload.peakRss ? t => t.peakRssKiB.settled / 1024 : t => t.elapsedMs;
+    return { ...counts, range: range(completed.map(metric)) };
   });
 }

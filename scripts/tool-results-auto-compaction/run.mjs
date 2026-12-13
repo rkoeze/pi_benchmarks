@@ -40,7 +40,7 @@ async function main() {
       "                 Enabled automatically for traces, snapshots and runs without post-GC sampling.\n" +
       "  --trace-gc   Write V8 GC trace events to gc-trace.*.json (does not itself force GC)\n" +
       "  --snapshots ready,prompt:10,compaction:1,end   Also force GC and save heap snapshots at these checkpoints\n" +
-      "Set piVersions to a list of release tags, or omit it to use the built vendor/pi checkout.\n" +
+      "Set piVersions to a list of release tags and/or commit SHAs, or omit it to use the built vendor/pi checkout.\n" +
       "Runs go under <results-root>/<scenario-name>/memory/. Post-GC and multi-run suites go in comparison*/<version>/run-N/.");
     return;
   }

@@ -6,8 +6,10 @@ import { cpus, hostname, release, tmpdir, type } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
+import { isDeepStrictEqual } from "node:util";
+import { inspectProviderImages, loadImageCases } from "./rpc-text-baseline/images.mjs";
 import { payload } from "./coding-agent-benchmark-payload.mjs";
-import { positiveInteger } from "./coding-agent-benchmark-suite.mjs";
+import { checkPeakRss, positiveInteger, workloadName } from "./coding-agent-benchmark-suite.mjs";
 import { readPostGc } from "./tool-results-auto-compaction/post-gc.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,21 +30,31 @@ export function loadScenario(scenarioPath, runnerMeasurement) {
     check((scenario.measurement ?? runnerMeasurement) !== "timing", "Timing scenarios cannot set postGcEvery");
     positiveInteger(scenario.postGcEvery, "scenario.postGcEvery");
   }
+  if (scenario.imageInputs !== undefined) {
+    check((scenario.measurement ?? runnerMeasurement) !== "memory", "Image inputs require the timing runner");
+    scenario.imageInputs = { placement: "prompt", cases: loadImageCases(scenario, scenarioPath) };
+  }
+  if (scenario.peakRss !== undefined) {
+    check(typeof scenario.peakRss === "boolean", "peakRss must be a boolean");
+    check(!scenario.peakRss || ((scenario.measurement ?? runnerMeasurement) !== "memory" && scenario.promptCount === 1),
+      "peakRss requires a one-prompt timing scenario");
+  }
   return scenario;
 }
 
 // The scenario, not the choice of runner, owns the result directory.
-export function scenarioResultsDir({ name }, outputRoot = join(root, "benchmark_results")) {
-  check(typeof name === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name),
+export function scenarioResultsDir(scenario, outputRoot = join(root, "benchmark_results")) {
+  const name = workloadName(scenario);
+  check(typeof scenario.name === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name),
     "scenario.name must be a directory-safe identifier (letters, digits, '.', '_' or '-')");
   return resolve(outputRoot, name);
 }
 
-async function runRpcScenario(args, options, manifest, requireClient) {
+async function runRpcScenario(args, options, manifest, requireClient, image) {
   const { attachJsonlLineReader, serializeJsonLine } = requireClient("./packages/coding-agent/dist/modes/rpc/jsonl.js");
   const child = spawn(process.execPath, args, { ...options, stdio: ["pipe", "pipe", "inherit"] });
   const { scenario, snapshots, postGcEvery } = manifest;
-  const timing = manifest.measurement === "timing" ? { elapsedMs: 0, promptMs: [] } : undefined;
+  const timing = manifest.measurement === "timing" && !manifest.imageProbe ? { elapsedMs: 0, promptMs: [] } : undefined;
   // Count the events Pi already sends, without installing workload observers in the child.
   const counts = { prompts: 0, turns: 0, toolCalls: 0, compactions: 0 };
   if (!timing) counts.compactionAttempts = 0;
@@ -158,12 +170,17 @@ async function runRpcScenario(args, options, manifest, requireClient) {
     check(state.isStreaming === false && state.isCompacting === false && state.pendingMessageCount === 0,
       "Pi is not ready and idle");
     check(state.autoCompactionEnabled === scenario.compaction.enabled && !state.sessionFile, "Unexpected session settings");
-    if (timing) manifest.model = state.model;
+    if (manifest.measurement === "timing") manifest.model = state.model;
+    if (scenario.imageCase) {
+      check(state.model.input?.includes("image") && isDeepStrictEqual(state.model.inputLimits, scenario.model.inputLimits),
+        "Pi does not support the requested image model profile");
+    }
+    if (scenario.peakRss) await sendRpcCommand({ type: "prompt", message: "/benchmark-rss-ready" }, "handled");
     if (remaining.size) await snapshot("ready");
     for (let prompt = 1; prompt <= scenario.promptCount; prompt++) {
       const compactionsBefore = counts.compactions;
       const message = payload(scenario.prompt.bytes, scenario.seed, "prompt", prompt);
-      await sendRpcCommand({ type: "prompt", message }, "started");
+      await sendRpcCommand({ type: "prompt", message, ...(image && { images: [image] }) }, "started");
       // A started prompt completes on agent_settled. Measure before any snapshot at the same prompt.
       if (postGcEvery && (prompt % postGcEvery === 0 || prompt === scenario.promptCount)) {
         const checkpoint = { prompt: counts.prompts, turn: counts.turns, compactions: counts.compactions };
@@ -209,7 +226,7 @@ function piHead(piRoot) {
 
 export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scenarioPath, scenario, extensionPath, summarizeTiming,
   measurement = "memory", snapshots = [], traceGc = false, diagnostics = false, postGcEvery,
-  rpcClientRoot = piRoot, rpcClientRevision = piRevision }) {
+  rpcClientRoot = piRoot, rpcClientRevision = piRevision, image, photonVersion, imageProbe = false, imageVerification }) {
   const timingOnly = measurement === "timing";
   check(!timingOnly || (!snapshots.length && !traceGc && !diagnostics && postGcEvery === undefined), "Timing runs cannot collect heap profiles");
   const cliPath = join(piRoot, "packages/coding-agent/dist/cli.js");
@@ -220,17 +237,19 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
     version: 1, scenarioPath, scenario, startedAt: new Date().toISOString(), nodeVersion: process.version,
     host: `${hostname()} · ${type()} ${release()} ${process.arch} (${cpus()[0]?.model ?? "unknown CPU"})`,
     nodeExecutable: process.execPath, requestedModel: "faux/faux-1",
-    piVersion, piRevision, rpcClientRevision, measurement, postGcEvery,
+    piVersion, piRevision, rpcClientRevision, measurement, postGcEvery, photonVersion, imageVerification,
+    ...(imageProbe && { imageProbe }),
     ...(!timingOnly && { diagnostics: diagnostics || !postGcEvery || traceGc || snapshots.length > 0 }),
     cliPath, builtins, snapshots, ...(traceGc ? { gcTrace: {} } : {}), success: false,
     expected: { prompts: scenario.promptCount, turns: scenario.promptCount * (scenario.toolCallsPerPrompt + 1),
-      toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt },
+      toolCalls: scenario.promptCount * scenario.toolCallsPerPrompt, ...(!scenario.compaction.enabled && { compactions: 0 }) },
   };
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
   const temporary = mkdtempSync(join(tmpdir(), "pi-benchmark-"));
   const statePath = join(temporary, "worker.json");
   let error;
   try {
+    if (imageVerification?.failure) throw new Error(imageVerification.failure);
     const home = join(temporary, "home");
     const workspace = join(temporary, "workspace");
     const agentDir = join(temporary, "agent");
@@ -258,8 +277,14 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
       PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath, PI_MEMORY_BENCHMARK_STATE: statePath,
     };
     for (const key of ["SystemRoot", "WINDIR"]) if (process.env[key]) env[key] = process.env[key];
-    const timing = await runRpcScenario(args, { cwd: workspace, env }, manifest, requireClient);
+    const timing = await runRpcScenario(args, { cwd: workspace, env }, manifest, requireClient, image);
+    if (imageProbe) manifest.imageVerification = inspectProviderImages(JSON.parse(readFileSync(statePath, "utf8")));
+    if (scenario.peakRss) {
+      manifest.peakRssKiB = JSON.parse(readFileSync(statePath, "utf8"));
+      checkPeakRss(manifest.peakRssKiB);
+    }
     if (timing) {
+      check(timing.promptMs.length === scenario.promptCount, "Missing prompt timing samples");
       manifest.timing = summarizeTiming(timing, manifest.counts.turns);
       writeFileSync(join(outDir, "timings.json"), `${JSON.stringify(timing)}\n`, { flag: "wx" });
     }
@@ -297,21 +322,42 @@ export async function runBenchmark({ piRoot, piVersion, piRevision, outDir, scen
     finally { rmSync(temporary, { recursive: true, force: true }); }
   }
   const { prompts, turns, toolCalls, compactions } = manifest.counts;
-  console.log(`${manifest.success ? "Completed" : "Failed"}: ${prompts} prompts, ${turns} turns, ` +
+  if (!imageProbe) console.log(`${manifest.success ? "Completed" : "Failed"}: ${prompts} prompts, ${turns} turns, ` +
     `${toolCalls} tool calls, ${compactions} completed compactions\n${manifestPath}`);
   for (const file of manifest.gcTrace?.files ?? []) console.log(join(outDir, file));
   if (error) throw error;
   return manifest;
 }
 
-function releaseRevisions(versions) {
-  const git = (args, options) => execFileSync("git", ["-C", vendoredPi, ...args], options);
+function releaseRevisions(versions, git) {
+  if (!versions.length) return [];
   const installed = new Set(git(["tag", "--list", ...versions], { encoding: "utf8" }).trim().split("\n"));
   const missing = versions.filter(version => !installed.has(version));
   if (missing.length) {
     git(["fetch", "--no-tags", "origin", ...missing.map(version => `refs/tags/${version}:refs/tags/${version}`)], { stdio: "inherit" });
   }
   return versions.map(version => [version, git(["rev-parse", "--verify", `refs/tags/${version}^{commit}`], { encoding: "utf8" }).trim()]);
+}
+
+function commitRevision(sha, git) {
+  // Match objects, not branches or tags with hex names. Ignore non-commit prefix collisions.
+  const lookup = () => {
+    const matches = git(["rev-parse", `--disambiguate=${sha}`], { encoding: "utf8" }).trim();
+    if (!matches) return [];
+    return git(["cat-file", "--batch-check"], { input: matches + "\n", encoding: "utf8" })
+      .split("\n").filter(line => line.includes(" commit ")).map(line => line.split(" ")[0]);
+  };
+  let commits = lookup();
+  check(commits.length <= 1, `Ambiguous commit ${sha} in vendor/pi; specify the full SHA`);
+  if (!commits.length && sha.length === 40) {
+    try { git(["fetch", "--no-tags", "origin", sha], { stdio: "pipe" }); }
+    catch { /* Check availability below and give actionable instructions for fork commits. */ }
+    commits = lookup();
+  }
+  const hint = sha.length === 40 ? "Could not fetch the commit from origin." : "Supply the full SHA to fetch from origin.";
+  check(commits.length === 1, `Unknown commit ${sha} in vendor/pi. ${hint} Try ` +
+    '"git -C vendor/pi fetch origin refs/pull/<number>/head" or "git -C vendor/pi fetch <fork-url> <branch>" and retry.');
+  return commits[0];
 }
 
 export function buildRelease(piRoot, piVersion, revision, logPath) {
@@ -328,18 +374,27 @@ export function buildRelease(piRoot, piVersion, revision, logPath) {
   } finally { closeSync(log); }
 }
 
-// A local checkout is already built; release tags are built once by the caller.
-export function piTargets(scenario) {
+// A local checkout is already built; pinned tags and commits are built once by the caller.
+export function piTargets(scenario, checkout = vendoredPi) {
   const versions = scenario.piVersions;
   if (versions === undefined) {
-    const piRevision = piHead(vendoredPi);
-    const { version } = requireVendoredPi("./packages/coding-agent/package.json");
+    const piRevision = piHead(checkout);
+    const { version } = JSON.parse(readFileSync(join(checkout, "packages/coding-agent/package.json"), "utf8"));
     const versionLabel = typeof version === "string" && /^[0-9A-Za-z.+-]+$/.test(version) ? `v${version}` : "pi";
-    return [{ label: `${versionLabel}-${piRevision.slice(0, 9)}`, piRevision, piRoot: vendoredPi }];
+    const label = `${versionLabel}-${piRevision.slice(0, 9)}`;
+    return [{ label, piVersion: label, piRevision, piRoot: checkout }];
   }
   check(Array.isArray(versions) && versions.length > 0 && versions.every(version =>
-    typeof version === "string" && /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)),
-    "piVersions must be a non-empty list of stable release tags (e.g. v1.7.0)");
-  check(new Set(versions).size === versions.length, "Duplicate tag in piVersions");
-  return releaseRevisions(versions).map(([piVersion, piRevision]) => ({ label: piVersion, piVersion, piRevision }));
+    typeof version === "string" && /^(?:v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)|[a-fA-F0-9]{4,40})$/.test(version)),
+    "piVersions must be a non-empty list of stable release tags (e.g. v1.7.0) or commit SHAs");
+  check(new Set(versions).size === versions.length, "Duplicate target in piVersions");
+  const git = (args, options) => execFileSync("git", ["-C", checkout, ...args], options);
+  const tags = new Map(releaseRevisions(versions.filter(v => v.startsWith("v")), git));
+  const targets = versions.map(version => {
+    const piRevision = tags.get(version) ?? commitRevision(version.toLowerCase(), git);
+    const label = tags.has(version) ? version : piRevision;
+    return { label, piVersion: label, piRevision };
+  });
+  check(new Set(targets.map(t => t.label)).size === targets.length, "Duplicate resolved target in piVersions");
+  return targets;
 }

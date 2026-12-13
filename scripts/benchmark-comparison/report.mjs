@@ -3,9 +3,9 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { comparisonReport, quarterSize } from "../rpc-text-baseline/timing.mjs";
+import { comparisonReport, imageSummary, imageTables, quarterSize } from "../rpc-text-baseline/timing.mjs";
 import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
-import { collectPanel, panels, readJson, readPanel, summarizePanel } from "./trials.mjs";
+import { collectPanel, readJson, readPanel, summarizePanel } from "./trials.mjs";
 
 const titles = { "rpc-text": "RPC text baseline", "tool-timing": "Tool timing with auto-compaction", "post-gc": "Post-GC heap growth" };
 const number = n => n.toLocaleString("en-US");
@@ -14,12 +14,28 @@ const fixed = (n, digits) => n == null ? "—" : n.toFixed(digits);
 function comparisonReadme({ date, releases }, datasets) {
   const environments = datasets.map(({ settings: s }) => [s.host, `Node ${s.nodeVersion}`, s.model]);
   const shared = environments[0].map((v, i) => environments.every(env => env[i] === v));
-  const lines = ["# Pi release comparison", "", [date, ...environments[0].filter((_, i) => shared[i])].join(" · "), ""];
+  const images = datasets.some(data => data.settings.workload.imageCase);
+  const lines = [images ? "# Pi revision comparison" : "# Pi release comparison", "",
+    [date, ...environments[0].filter((_, i) => shared[i])].join(" · "), ""];
   for (const [i, data] of datasets.entries()) {
     const { panel, suite, settings: { workload: w, postGcEvery } } = data;
     const prompts = number(w.promptCount), tool = panel === "tool-timing", heap = panel === "post-gc";
-    lines.push(`## ${titles[panel]}`, "");
+    const path = suite.split("/").map(encodeURIComponent).join("/");
+    const links = `[Full summary](${path}/summary.md) · [Trials (JSON)](${path}/trials.json)`;
     const local = environments[i].filter((_, j) => !shared[j]);
+    if (w.imageCase) {
+      if (datasets[i - 1]?.settings.workload.name !== w.name) {
+        lines.push(`## ${w.label ?? w.name}`, "");
+        lines.push([...local, `Photon ${data.settings.photonVersion}`].join(" · "), "");
+        const description = w.peakRss
+          ? "One prompt per fresh process. Peak RSS is the process high-water mark at settlement. Negative changes mean less peak RAM."
+          : `${prompts} prompts per fresh session, without tools or compaction. Changes compare median session time.`;
+        lines.push(description, "");
+      }
+      lines.push(`### ${w.imageCase.label}`, "", imageTables(data, releases, datasets), links, "");
+      continue;
+    }
+    lines.push(`## ${titles[panel]}`, "");
     if (local.length) lines.push(local.join(" · "), "");
 
     let columns;
@@ -45,8 +61,7 @@ function comparisonReadme({ date, releases }, datasets) {
         [fixed(range?.median, digits), range ? `${fixed(range.min, digits)}–${fixed(range.max, digits)}` : "—"];
       lines.push(`| ${release} | ${completed}/${attempts} | ${values.join(" | ")} |`);
     }
-    const path = suite.split("/").map(encodeURIComponent).join("/");
-    lines.push("", `[Full summary](${path}/summary.md) · [Trials (JSON)](${path}/trials.json)`, "");
+    lines.push("", links, "");
   }
   return lines.join("\n");
 }
@@ -57,14 +72,17 @@ try {
   const [dir] = positionals, batch = readJson(join(dir, "benchmark-comparison.json"));
   if (!batch.date || !batch.releases?.length || new Set(batch.releases).size !== batch.releases.length) throw new Error("Expected a batch date and distinct, ordered releases");
   const load = values.collect ? collectPanel : readPanel;
+  const panels = Object.keys(batch.sources ?? {});
+  if (!panels.length) throw new Error("Expected at least one batch source");
   const datasets = panels.map(panel => load(dir, batch, panel));
   for (const data of datasets) {
     if (values.collect) {
       for (const { run, differences } of data.excluded) console.warn(`Excluded ${data.suite}/${run}: ${JSON.stringify(differences)}`);
       writeFileSync(join(dir, data.suite, "trials.json"), `${JSON.stringify(data, null, 2)}\n`);
     }
-    const summary = data.panel === "post-gc" ? postGcComparisonReport : comparisonReport;
-    writeFileSync(join(dir, data.suite, "summary.md"), summary(batch.releases, data.trials));
+    const report = data.panel === "post-gc" ? postGcComparisonReport : comparisonReport;
+    const summary = data.settings.workload.imageCase ? imageSummary(data, batch.releases, datasets) : report(batch.releases, data.trials);
+    writeFileSync(join(dir, data.suite, "summary.md"), summary);
   }
   const path = join(dir, "README.md");
   writeFileSync(path, comparisonReadme(batch, datasets));

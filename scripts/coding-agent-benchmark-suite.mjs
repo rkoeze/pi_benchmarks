@@ -4,6 +4,17 @@ export function positiveInteger(value, source) {
   return value;
 }
 
+export function workloadName({ name, imageCase }) {
+  return imageCase ? `${name}-${imageCase.id}` : name;
+}
+
+export function checkPeakRss(readings) {
+  const { ready, settled } = readings ?? {};
+  if (!Number.isSafeInteger(ready) || ready <= 0 || !Number.isSafeInteger(settled) || settled < ready) {
+    throw new Error("Invalid peak RSS readings (expected positive ready KiB and settled KiB >= ready)");
+  }
+}
+
 // Rotate the starting version so one release doesn't always get the cold/last slot.
 export function roundOrder(targets, round) {
   const offset = round % targets.length;

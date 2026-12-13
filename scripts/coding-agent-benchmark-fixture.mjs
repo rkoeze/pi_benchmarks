@@ -1,14 +1,15 @@
-// The entire timing-mode extension: the same seeded workload, with no measurement hooks.
-import { readFileSync } from "node:fs";
+// Ordinary timing sessions have no measurement hooks. Image probes are separate processes.
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { payload } from "./coding-agent-benchmark-payload.mjs";
 
-export async function registerFixture(pi, piRoot, scenario) {
+export async function registerFixture(pi, piRoot, scenario, inspectPrompt) {
   const { fauxAssistantMessage, fauxProvider, fauxToolCall } =
     await import(pathToFileURL(join(piRoot, "packages/ai/dist/index.js")).href);
-  const faux = fauxProvider({ tokenSize: { min: 4, max: 4 } });
+  const models = scenario.imageCase ? [{ id: "faux-1", name: "Faux Model", input: ["text", "image"], inputLimits: scenario.model.inputLimits }] : undefined;
+  const faux = fauxProvider({ models, tokenSize: { min: 4, max: 4 } });
   let responseInPrompt = 0;
   let toolOrdinal = 0;
   let compactions = 0;
@@ -46,6 +47,7 @@ export async function registerFixture(pi, piRoot, scenario) {
   // Choose a reply; stock faux still estimates usage and streams the deltas.
   function stream(model, context, options) {
     if (options?.sessionId === fixture.sessionId) {
+      inspectPrompt?.(context);
       faux.appendResponses([conversationReply]);
     } else {
       fixture.summaryRequests++;
@@ -72,8 +74,26 @@ export async function registerFixture(pi, piRoot, scenario) {
 
 export default async function timingFixture(pi) {
   const { PI_MEMORY_BENCHMARK_PI_ROOT: piRoot, PI_MEMORY_BENCHMARK_MANIFEST: manifestPath } = process.env;
-  const { scenario } = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const fixture = await registerFixture(pi, piRoot, scenario);
+  const statePath = process.env.PI_MEMORY_BENCHMARK_STATE;
+  const { scenario, imageProbe } = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const inspectPrompt = imageProbe ? context => {
+    const user = context.messages.findLast(message => message.role === "user");
+    if (!user) throw new Error("No user prompt reached faux");
+    const images = Array.isArray(user.content) ? user.content.filter(block => block.type === "image") : [];
+    writeFileSync(statePath, JSON.stringify(images), { flag: "wx" });
+  } : undefined;
+  const fixture = await registerFixture(pi, piRoot, scenario, inspectPrompt);
+  if (scenario.peakRss) {
+    let ready;
+    pi.registerCommand("benchmark-rss-ready", {
+      description: "Read the process high-water mark after RPC readiness",
+      handler() { ready = process.resourceUsage().maxRSS; },
+    });
+    pi.on("agent_settled", () => {
+      const settled = process.resourceUsage().maxRSS;
+      writeFileSync(statePath, JSON.stringify({ ready, settled }), { flag: "wx" });
+    });
+  }
   pi.on("session_start", (_event, ctx) => { fixture.sessionId = ctx.sessionManager.getSessionId(); });
   pi.on("session_compact", event => { fixture.compacted(event.compactionEntry); });
 }

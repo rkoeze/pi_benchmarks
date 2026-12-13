@@ -1,0 +1,23 @@
+# Run: node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-timing.yaml
+version: 1
+name: image-rpc-prompt-timing
+label: Prompt image · RPC timing without tools
+measurement: timing
+piVersions:
+  - "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00"
+  - "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"
+runs: 5
+promptCount: 100
+toolCallsPerPrompt: 0
+seed: 42
+
+prompt: { bytes: 32 }
+finalResponse: { bytes: 256 }
+compaction: { enabled: false }
+model:
+  inputLimits:
+    images:
+      resize: { maxWidth: 1568, maxHeight: 1568, maxBytes: 524288, jpegQuality: 75 }
+imageInputs:
+  placement: prompt
+  casesFile: ./fixtures/image-resize-cases.yaml
