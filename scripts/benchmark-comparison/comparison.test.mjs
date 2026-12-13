@@ -6,8 +6,6 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { collectPanel, panels, readJson, readPanel, summarizePanel } from "./trials.mjs";
 import { loadScenario } from "../coding-agent-benchmark.mjs";
-import { comparisonReport } from "../rpc-text-baseline/timing.mjs";
-import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
 
 const root = resolve(import.meta.dirname, "../.."), reportCli = join(import.meta.dirname, "report.mjs");
 const december = join(root, "benchmark_results/2026-12-10");
@@ -106,6 +104,10 @@ test("report every release, distinguishing failures, absent trials and undefined
   assert.equal(md.match(/Node v22\.1/g).length, 1);
   assert.equal(md.match(/heap host/g).length, 1);
   assert.equal(md.match(/timing host/g).length, 2);
+  const timingSummary = read(join(dir, suites["tool-timing"], "summary.md"));
+  assert.ok(timingSummary.includes(`| ${b} | 0/5 | — | — | — | — |`));
+  assert.ok(timingSummary.includes(`| ${a} | — | — | 3.12 | — | 9.25 | — |`));
+  assert.ok(read(join(dir, suites["post-gc"], "summary.md")).includes(`| ${c} | 1/1 | — | — | 57.000 |`));
   const tools = readJson(join(dir, suites["tool-timing"], "trials.json"));
   assert.equal(tools.trials[0].elapsedMs, 78.123456789);
   assert.equal(tools.trials[0].firstQuarter.p50Ms, 1.12345);
@@ -153,12 +155,13 @@ test("the December 10 batch's 105 published records reproduce the summaries and 
   copyFileSync(join(december, config), join(dir, config));
   const { releases, sources } = readJson(join(dir, config));
   assert.deepEqual(releases, ["v1.3.0", "v1.4.0", "v1.5.0", "v1.6.0", "v1.7.0", "v1.8.0", "v1.9.0"]);
-  const tableLines = s => s.split("\n").filter(line => line.startsWith("|"));
   for (const panel of panels) {
     const suite = dirname(dirname(sources[panel])), file = join(suite, "trials.json");
     mkdirSync(join(dir, suite), { recursive: true });
-    copyFileSync(join(december, file), join(dir, file));
-    const { settings, trials, excluded } = readJson(join(dir, file));
+    const data = readJson(join(december, file));
+    const { trials, excluded } = data;
+    // Trial discovery order must not affect any byte of a published report.
+    writeFileSync(join(dir, file), JSON.stringify({ ...data, trials: trials.toReversed() }));
     assert.equal(trials.length, 5 * releases.length);
     assert.deepEqual(excluded, []);
     const groups = new Map(releases.map(v => [v, trials.filter(t => t.piVersion === v)]));
@@ -166,12 +169,15 @@ test("the December 10 batch's 105 published records reproduce the summaries and 
       assert.deepEqual(records.map(t => t.round), [1, 2, 3, 4, 5]);
       assert.ok(records.every(t => t.panel === panel && t.outcome === "completed" && t.piRevision.length === 40 && Number.isInteger(t.completedCompactions)));
     }
-    const report = panel === "post-gc" ? postGcComparisonReport({ ...settings, scenario: settings.workload, runs: 5 }, groups) :
-      comparisonReport(settings.workload, groups);
-    assert.deepEqual(tableLines(report), tableLines(read(join(december, suite, "summary.md"))));
     for (const name of ["summary.md", "trials.json"]) assert.ok(published.includes(`](${suite}/${name})`));
   }
   execFileSync(process.execPath, [reportCli, dir]);
+  for (const source of Object.values(sources)) {
+    const file = join(dirname(dirname(source)), "summary.md"), summary = read(join(dir, file));
+    assert.equal(summary, read(join(december, file)));
+    assert.ok(summary.includes("| v1.9.0 | 5/5 |"));
+    assert.ok(summary.split("\n").every(line => line === "" || /^\|.*\|$/.test(line)));
+  }
   const md = read(join(dir, "README.md"));
   assert.equal(md, published);
   assert.deepEqual(md.split("\n").filter(line => line.startsWith("| v1.9.0 |")), [

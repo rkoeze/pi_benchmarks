@@ -44,7 +44,7 @@ async function main() {
     }
     // Keep driver-side JSONL framing fixed even if the implementation changed between Pi tags.
     const rpcClient = { rpcClientRoot: targets[0].piRoot, rpcClientRevision: targets[0].piRevision };
-    const groups = new Map(targets.map(target => [target.label, []]));
+    const trials = [];
     for (let round = 0; round < runs; round++) {
       for (const target of roundOrder(targets, round)) {
         const outDir = join(suiteDir, target.label, `run-${round + 1}`);
@@ -52,10 +52,10 @@ async function main() {
         console.log(`Timing ${target.label}, round ${round + 1}/${runs}`);
         const { timing } = await runBenchmark({ ...target, ...rpcClient, scenarioPath, scenario, outDir, measurement: "timing",
           extensionPath: join(root, "scripts/coding-agent-benchmark-fixture.mjs"), summarizeTiming });
-        groups.get(target.label).push(timing);
+        trials.push({ piVersion: target.label, outcome: "completed", ...timing });
       }
     }
-    const report = comparisonReport(scenario, groups);
+    const report = comparisonReport(targets.map(t => t.label), trials);
     const path = join(suiteDir, "summary.md");
     writeFileSync(path, report, { flag: "wx" });
     console.log(`\n${report}\n${path}`);

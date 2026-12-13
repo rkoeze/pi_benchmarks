@@ -25,11 +25,17 @@ test("latency uses prompt order for quarters and wall time, not summed latency, 
 test("rotates versions and reports median session time, spread and change against the first version", () => {
   const targets = ["v1", "v2", "v3"];
   assert.deepEqual([0, 1, 2, 3].map(i => roundOrder(targets, i)), [targets, ["v2", "v3", "v1"], ["v3", "v1", "v2"], targets]);
-  const run = ms => summarizeTiming({ promptMs: [ms], elapsedMs: ms }, 2);
-  const report = comparisonReport({ name: "test", promptCount: 1, toolCallsPerPrompt: 1 },
-    new Map([["v1", [run(1000), run(2000), run(11000)]], ["v2", [run(1500)]]]));
-  assert.match(report, /v1 \| 3 \| 2\.000 \| 1\.000–11\.000 \| 0\.0%/);
-  assert.match(report, /v2 \| 1 \| 1\.500 \| 1\.500–1\.500 \| -25\.0%/);
+  const run = (piVersion, ms, outcome = "completed") => ({
+    piVersion, outcome, ...summarizeTiming({ promptMs: [ms], elapsedMs: ms }, 2),
+  });
+  const trials = [run("v2", 1500), run("v1", 1000), run("v1", 2000), run("v1", 11000), run("v2", 9000, "failed")];
+  const report = comparisonReport(targets, trials);
+  assert.equal(comparisonReport(targets, trials.toReversed()), report);
+  assert.ok(report.includes("| v1 | 3/3 | 2.000 | 1.000–11.000 | 0.0% |"));
+  assert.ok(report.includes("| v2 | 1/2 | 1.500 | 1.500–1.500 | -25.0% |"));
+  assert.ok(report.includes("| v3 | 0/0 | — | — | — | — |"));
+  // No timings for the configured baseline: don't silently switch the comparison to another release.
+  assert.ok(comparisonReport(["v3", "v1", "v2"], trials).includes("| v1 | 3/3 | 2.000 | 1.000–11.000 | — |"));
 });
 
 test("timing CLI rejects profiling options and invalid trial counts", () => {
@@ -68,11 +74,13 @@ test("the RPC text scenario controls repetitions without tools or compactions", 
   const version = readdirSync(suite).find(name => name.startsWith("v"));
   const trials = readdirSync(join(suite, version)).sort();
   assert.deepEqual(trials, ["run-1", "run-2"]);
-  for (const trial of trials) {
+  const records = trials.map(trial => {
     const manifest = JSON.parse(readFileSync(join(suite, version, trial, "manifest.json"), "utf8"));
     assert.equal(manifest.success, true);
     assert.deepEqual(manifest.counts, { prompts: scenario.promptCount, turns: scenario.promptCount, toolCalls: 0, compactions: 0 });
-  }
+    return { piVersion: version, outcome: "completed", ...manifest.timing };
+  });
+  assert.equal(readFileSync(join(suite, "summary.md"), "utf8"), comparisonReport([version], records));
   launch(timingRunner, path, dir, "--runs", "1");
   assert.ok(existsSync(join(dir, "rpc-text-baseline/timing-run-2/summary.md")));
 });

@@ -35,11 +35,16 @@ test("rejects missing, duplicate, unexpected and miscounted checkpoints", () => 
 
 test("aggregates only successful run scores (not differences of median heaps)", () => {
   const scores = [[60, 74], [90, 83], [100, 135]].map(([start, end]) => scorePostGc(samples(start, end), settings));
-  const groups = new Map([["v1", scores], ["v2", scores.slice(0, 2)], ["v3", []]]);
-  const report = postGcComparisonReport({ ...settings, runs: 5, snapshots: [] }, groups);
-  assert.match(report, /v1 \| 3\/5 \| 8\.000 \| -4\.000–20\.000 \| 83\.000/);
-  assert.match(report, /v2 \| 2\/5 \| 2\.000 \| -4\.000–8\.000 \| 78\.500/);
-  assert.match(report, /v3 \| 0\/5 \| — \| — \| —/);
+  const releases = ["v1", "v2", "v3"];
+  const trials = [scores, scores.slice(0, 2), []].flatMap((completed, i) => [
+    ...completed.map(score => ({ piVersion: releases[i], outcome: "completed", ...score })),
+    { piVersion: releases[i], outcome: "failed", ...scores[0] },
+  ]);
+  const report = postGcComparisonReport(releases, trials);
+  assert.equal(postGcComparisonReport(releases, trials.toReversed()), report);
+  assert.ok(report.includes("| v1 | 3/4 | 8.000 | -4.000–20.000 | 83.000 |"));
+  assert.ok(report.includes("| v2 | 2/3 | 2.000 | -4.000–8.000 | 78.500 |"));
+  assert.ok(report.includes("| v3 | 0/1 | — | — | — |"));
 });
 
 test("CLI requires positive integer intervals and run counts", () => {
@@ -67,7 +72,7 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
   const args = [runner, "--scenario", path, "--out-dir", dir];
   execFileSync(process.execPath, [...args, "--trace-gc"], { timeout: 30_000 });
   const suite = join(dir, scenario.name, "memory/comparison");
-  assert.match(readFileSync(join(suite, "summary.md"), "utf8"), /\| 2\/2 \|/);
+  const trials = [];
   const version = readdirSync(suite).find(name => name.startsWith("v"));
   const ids = new Set();
   for (const run of ["run-1", "run-2"]) {
@@ -90,10 +95,12 @@ test("samples only settled prompts 4, 8 and 11 in fresh processes without adding
     assert.deepEqual(rows.map(r => r.turn), [8, 16, 22]);
     assert.deepEqual(rows.map(r => r.compactions), rows.map(r => compactions.filter(c => c.prompt <= r.prompt).length));
     assert.deepEqual(manifest.postGc, scorePostGc(rows, manifest));
+    trials.push({ piVersion: version, outcome: "completed", ...manifest.postGc });
     assert.ok(manifest.gcTrace.files.length > 0);
     for (const file of manifest.gcTrace.files) assert.ok(existsSync(join(trial, file)));
   }
   assert.equal(ids.size, 2);
+  assert.equal(readFileSync(join(suite, "summary.md"), "utf8"), postGcComparisonReport([version], trials));
   execFileSync(process.execPath, [...args, "--runs", "1", "--post-gc-every", "6"], { timeout: 30_000 });
   const override = join(suite + "-run-2", version, "run-1", "manifest.json");
   assert.equal(JSON.parse(readFileSync(override, "utf8")).postGcEvery, 6);

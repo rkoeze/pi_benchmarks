@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Write the batch README from its saved trials. Only --collect reads the original run manifests.
+// Write the README and per-suite summaries from saved trials. Only --collect needs run manifests.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { quarterSize } from "../rpc-text-baseline/timing.mjs";
+import { comparisonReport, quarterSize } from "../rpc-text-baseline/timing.mjs";
+import { postGcComparisonReport } from "../tool-results-auto-compaction/post-gc.mjs";
 import { collectPanel, panels, readJson, readPanel, summarizePanel } from "./trials.mjs";
 
 const titles = { "rpc-text": "RPC text baseline", "tool-timing": "Tool timing with auto-compaction", "post-gc": "Post-GC heap growth" };
@@ -57,9 +58,13 @@ try {
   if (!batch.date || !batch.releases?.length || new Set(batch.releases).size !== batch.releases.length) throw new Error("Expected a batch date and distinct, ordered releases");
   const load = values.collect ? collectPanel : readPanel;
   const datasets = panels.map(panel => load(dir, batch, panel));
-  if (values.collect) for (const data of datasets) {
-    for (const { run, differences } of data.excluded) console.warn(`Excluded ${data.suite}/${run}: ${JSON.stringify(differences)}`);
-    writeFileSync(join(dir, data.suite, "trials.json"), `${JSON.stringify(data, null, 2)}\n`);
+  for (const data of datasets) {
+    if (values.collect) {
+      for (const { run, differences } of data.excluded) console.warn(`Excluded ${data.suite}/${run}: ${JSON.stringify(differences)}`);
+      writeFileSync(join(dir, data.suite, "trials.json"), `${JSON.stringify(data, null, 2)}\n`);
+    }
+    const summary = data.panel === "post-gc" ? postGcComparisonReport : comparisonReport;
+    writeFileSync(join(dir, data.suite, "summary.md"), summary(batch.releases, data.trials));
   }
   const path = join(dir, "README.md");
   writeFileSync(path, comparisonReadme(batch, datasets));

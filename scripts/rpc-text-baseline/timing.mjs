@@ -1,4 +1,4 @@
-import { median } from "../coding-agent-benchmark-suite.mjs";
+import { median, range, trialsByRelease } from "../coding-agent-benchmark-suite.mjs";
 export { roundOrder } from "../coding-agent-benchmark-suite.mjs";
 
 function latency(samples) {
@@ -19,31 +19,27 @@ export function summarizeTiming({ elapsedMs, promptMs }, turns) {
   };
 }
 
-export function comparisonReport(scenario, groups) {
-  const lines = [
-    `# Pi RPC timing: ${scenario.name}`, "",
-    `Node ${process.version}; ${scenario.promptCount} prompts per fresh session; tool calls per prompt: ${scenario.toolCallsPerPrompt}. Offline faux model, no heap profiling.`, "",
-    "Session time spans the first prompt write to the final agent_settled in the driver (no startup, build, or shutdown).",
-    "Change is relative to the first listed release; negative means faster.", "",
-    "| Pi | Runs | Median session (s) | Min–max (s) | Change | Turns/s |",
+export function comparisonReport(releases, trials) {
+  const sessions = [
+    `| Pi | Completed / started | Median session (s) | Min–max (s) | Change vs ${releases[0]} | Median turns/s |`,
     "| --- | ---: | ---: | ---: | ---: | ---: |",
   ];
   const latencies = [
-    "", "Prompt latency in ms (RPC write → agent_settled). Each column is the median of the per-session statistic.", "",
-    "| Pi | p50 | p95 | First quarter p50 | First quarter p95 | Last quarter p50 | Last quarter p95 |",
+    "| Pi | Median prompt p50 (ms) | Median prompt p95 (ms) | Median first-quarter p50 (ms) | Median first-quarter p95 (ms) | Median last-quarter p50 (ms) | Median last-quarter p95 (ms) |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
+  const seconds = ms => (ms / 1000).toFixed(3);
   let baseline;
-  for (const [label, runs] of groups) {
-    const med = f => median(runs.map(f).sort((a, b) => a - b));
-    const times = runs.map(r => r.elapsedMs / 1000).sort((a, b) => a - b);
-    const seconds = median(times);
-    baseline ??= seconds;
-    const change = ((seconds / baseline - 1) * 100).toFixed(1);
-    lines.push(`| ${label} | ${runs.length} | ${seconds.toFixed(3)} | ${times[0].toFixed(3)}–${times.at(-1).toFixed(3)} | ${change}% | ${med(r => r.turnsPerSecond).toFixed(1)} |`);
+  for (const { release, started, completed } of trialsByRelease(releases, trials)) {
+    const time = range(completed.map(t => t.elapsedMs));
+    if (release === releases[0]) baseline = time?.median;
+    const change = time && baseline > 0 ? `${((time.median / baseline - 1) * 100).toFixed(1)}%` : "—";
+    const med = (field, digits) => range(completed.map(field))?.median.toFixed(digits) ?? "—";
+    const spread = time ? `${seconds(time.min)}–${seconds(time.max)}` : "—";
+    sessions.push(`| ${release} | ${completed.length}/${started} | ${time ? seconds(time.median) : "—"} | ${spread} | ${change} | ${med(t => t.turnsPerSecond, 1)} |`);
     const cells = ["prompt", "firstQuarter", "lastQuarter"].flatMap(window =>
-      ["p50Ms", "p95Ms"].map(key => med(r => r[window][key]).toFixed(2)));
-    latencies.push(`| ${label} | ${cells.join(" | ")} |`);
+      ["p50Ms", "p95Ms"].map(key => med(t => t[window]?.[key], 2)));
+    latencies.push(`| ${release} | ${cells.join(" | ")} |`);
   }
-  return [...lines, ...latencies, ""].join("\n");
+  return [...sessions, "", ...latencies, ""].join("\n");
 }

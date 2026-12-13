@@ -1,7 +1,7 @@
 // Validate and score the samples outside the measured process, before accepting a run.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { median, positiveInteger } from "../coding-agent-benchmark-suite.mjs";
+import { positiveInteger, range, trialsByRelease } from "../coding-agent-benchmark-suite.mjs";
 
 const MiB = 2 ** 20;
 
@@ -36,21 +36,16 @@ export function readPostGc(dir, manifest) {
   return { samples, score: scorePostGc(samples, manifest) };
 }
 
-export function postGcComparisonReport({ scenario, postGcEvery, runs, traceGc, snapshots }, groups) {
+export function postGcComparisonReport(releases, trials) {
   const lines = [
-    `# Pi post-GC heap growth: ${scenario.name}`, "",
-    `Node ${process.version}; ${scenario.promptCount} prompts per fresh process; seed ${scenario.seed}; forced GC every ${postGcEvery} prompts and at the endpoint.`,
-    `GC trace: ${traceGc ? "on" : "off"}; snapshots: ${snapshots.join(", ") || "none"}.`, "",
-    `Rates are calculated within each run, from prompt ${Math.min(scenario.promptCount, postGcEvery)} to ${scenario.promptCount}, in MiB per 1,000 prompts. A single checkpoint has no rate.`, "",
-    "| Pi | Successful runs | Median rate | Min–max rate | Median final heap (MiB) |",
+    "| Pi | Completed / started | Median growth (MiB/1,000 prompts) | Min–max growth (MiB/1,000 prompts) | Median final heap (MiB) |",
     "| --- | ---: | ---: | ---: | ---: |",
   ];
-  for (const [label, scores] of groups) {
-    const rates = scores.map(s => s.growthMiBPer1000Prompts).filter(rate => rate !== null).sort((a, b) => a - b);
-    const heaps = scores.map(s => s.finalMiB).sort((a, b) => a - b);
-    const med = sorted => sorted.length ? median(sorted).toFixed(3) : "—";
-    const range = rates.length ? `${rates[0].toFixed(3)}–${rates.at(-1).toFixed(3)}` : "—";
-    lines.push(`| ${label} | ${scores.length}/${runs} | ${med(rates)} | ${range} | ${med(heaps)} |`);
+  for (const { release, started, completed } of trialsByRelease(releases, trials)) {
+    const growth = range(completed.map(t => t.growthMiBPer1000Prompts));
+    const heap = range(completed.map(t => t.finalMiB));
+    const spread = growth ? `${growth.min.toFixed(3)}–${growth.max.toFixed(3)}` : "—";
+    lines.push(`| ${release} | ${completed.length}/${started} | ${growth?.median.toFixed(3) ?? "—"} | ${spread} | ${heap?.median.toFixed(3) ?? "—"} |`);
   }
   return [...lines, ""].join("\n");
 }

@@ -1,11 +1,4 @@
-# Pi post-GC heap growth: tool-results-auto-compaction
-
-Node v22.23.2; 2000 prompts per fresh process; seed 42; forced GC every 250 prompts and at the endpoint.
-GC trace: off; snapshots: none.
-
-Rates are calculated within each run, from prompt 250 to 2000, in MiB per 1,000 prompts. A single checkpoint has no rate.
-
-| Pi | Successful runs | Median rate | Min–max rate | Median final heap (MiB) |
+| Pi | Completed / started | Median growth (MiB/1,000 prompts) | Min–max growth (MiB/1,000 prompts) | Median final heap (MiB) |
 | --- | ---: | ---: | ---: | ---: |
 | v1.3.0 | 5/5 | 9.698 | 9.697–9.724 | 54.683 |
 | v1.4.0 | 5/5 | 9.688 | 9.678–9.701 | 54.969 |

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -59,7 +59,7 @@ async function main() {
   const suite = postGcEvery || runs > 1 ? createRunDirectory(resultsDir, "comparison") : undefined;
   const builds = mkdtempSync(join(tmpdir(), "pi-memory-builds-"));
   const ready = [];
-  const groups = new Map(targets.map(t => [t.label, []]));
+  const trials = [];
   const failures = [];
   function failed(label, error) {
     failures.push(label);
@@ -86,12 +86,16 @@ async function main() {
         try {
           const manifest = await runBenchmark({ ...target, ...options, outDir,
             rpcClientRoot: ready[0].piRoot, rpcClientRevision: ready[0].piRevision });
-          if (postGcEvery) groups.get(target.label).push(manifest.postGc);
-        } catch (error) { failed(label, error); }
+          if (postGcEvery) trials.push({ piVersion: target.label, outcome: "completed", ...manifest.postGc });
+        } catch (error) {
+          // As in the saved trial export, a manifest marks a start; a build failure does not.
+          if (postGcEvery && existsSync(join(outDir, "manifest.json"))) trials.push({ piVersion: target.label, outcome: "failed" });
+          failed(label, error);
+        }
       }
     }
     if (postGcEvery) {
-      const report = postGcComparisonReport({ ...options, runs }, groups);
+      const report = postGcComparisonReport(targets.map(t => t.label), trials);
       const path = join(suite, "summary.md");
       writeFileSync(path, report, { flag: "wx" });
       console.log(`\n${report}\n${path}`);

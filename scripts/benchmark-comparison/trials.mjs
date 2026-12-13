@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { median } from "../coding-agent-benchmark-suite.mjs";
+import { range, trialsByRelease } from "../coding-agent-benchmark-suite.mjs";
 
 export const panels = ["rpc-text", "tool-timing", "post-gc"];
 export const readJson = path => JSON.parse(readFileSync(path, "utf8"));
@@ -130,16 +130,9 @@ export function readPanel(dir, batch, panel) {
   return data;
 }
 
-function range(values) {
-  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
-  return sorted.length ? { min: sorted[0], median: median(sorted), max: sorted.at(-1) } : null;
-}
-
 export function summarizePanel({ panel, trials }, releases) {
-  return releases.map(release => {
-    const attempts = trials.filter(t => t.piVersion === release);
-    const completed = attempts.filter(t => t.outcome === "completed");
-    const counts = { release, completed: completed.length, attempts: attempts.length };
+  return trialsByRelease(releases, trials).map(({ release, started, completed }) => {
+    const counts = { release, completed: completed.length, attempts: started };
     if (panel === "tool-timing") return { ...counts,
       first: range(completed.map(t => t.firstQuarter?.p50Ms))?.median ?? null,
       last: range(completed.map(t => t.lastQuarter?.p50Ms))?.median ?? null,
