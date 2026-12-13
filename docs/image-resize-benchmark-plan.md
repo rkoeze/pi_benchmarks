@@ -1,6 +1,17 @@
-# Pi image resize benchmark implementation plan
+# Implementation plan for image workloads in the Pi benchmark suite
 
-Measure how much time Pi saves per image when it skips unused encodings, and whether images that already fit incur any extra cost. Compare the change (`f4e6b6e9f`) with its parent (`fa1dfe547`). The hypothesis is that skipping encodings helps most when the first PNG or JPEG fits. A tight byte limit can force Pi to try several encodings anyway. [Pi change](https://github.com/rkoeze/pi/commit/f4e6b6e9fdf46f4736577f4e216e41ef64a00edf)
+Compare the change that skips unused image encodings (`f4e6b6e9f`) with its parent (`fa1dfe547`) on seven image cases. Measure prompt latency and throughput in a 100-prompt session, and peak resident set size (RSS) in a fresh Pi process handling one prompt. Both scenarios attach images directly to RPC prompts. A developer should be able to add an image workload by writing scenario YAML and supplying its images. [Pi change](https://github.com/rkoeze/pi/commit/f4e6b6e9fdf46f4736577f4e216e41ef64a00edf)
+
+## Image scenario filenames and report labels
+
+Give each planned template in `scenarios/` an `image-` filename and use its filename stem as the YAML `name`. Set its `label` to the report heading below so readers can see where the image enters Pi and what the benchmark measures.
+
+| Planned scenario file | Report heading | Existing scenario and image workload |
+| --- | --- | --- |
+| `image-rpc-prompt-timing.yaml` | Prompt image · RPC timing without tools | Use `rpc-text-baseline`. Attach an image to each of 100 prompts, with tools and compaction off. |
+| `image-rpc-prompt-peak-rss.yaml` | Prompt image · peak RSS | Use `rpc-text-baseline` with one prompt per process, tools and compaction off, and normal garbage collection. Attach one prebuilt image and read peak RSS when the prompt settles. |
+
+Give each case its own fresh session so every prompt in that session exercises the same image. Include a no-image control for each scenario and revision, using the same model settings, seed, text payloads and run count. Compare the parent and candidate on the same case. Use each revision’s control to see how much an image adds to its workload. With two scenarios, eight cases (seven images and one control), two revisions and five runs per combination, the comparison takes **160 measured sessions**. [RPC baseline](../scenarios/rpc-text-baseline.yaml)
 
 ## Selecting releases and PR commits
 
@@ -14,46 +25,74 @@ piVersions:
 
 For the image benchmark’s parent-versus-change comparison, use `fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00` as the first entry. Pinning a PR by SHA makes the run reproducible after new commits are pushed. To measure the updated PR, change its entry to the new SHA.
 
-Implement this once in the shared `piTargets` resolver so the image, RPC timing and memory runners all support it. Existing tag-only scenarios keep their current behavior. Omitting `piVersions` still selects the built `vendor/pi` checkout. [Shared target resolver and build helper](../scripts/coding-agent-benchmark.mjs)
+Implement this once in the shared `piTargets` resolver used by the existing benchmark runners. Existing tag-only scenarios keep their current behavior. Omitting `piVersions` still selects the built `vendor/pi` checkout. [Shared target resolver and build helper](../scripts/coding-agent-benchmark.mjs)
 
 - Resolve release tags through the existing tag lookup. Resolve SHAs in `vendor/pi` before building. Accept a short SHA when it identifies one local commit, and use the full SHA for fetching a missing commit from `origin`.
 - If the remote cannot supply a pinned SHA directly, identify the missing commit and explain how to fetch the PR head ref (on GitHub, `refs/pull/<number>/head`) or the contributor’s fork branch into `vendor/pi`. Verify that the requested commit is available before timing.
 - Build each target at its resolved commit. Use the tag or full SHA as the target label in run directories and trial exports, and record the full resolved SHA as `piRevision` in every manifest. Test tag-only, SHA-only, mixed and omitted inputs, target order, and errors for unknown or ambiguous commits.
 
-## Proposed workload
+## Defining image inputs in YAML
 
-Use one fixed `inputLimits.images.resize` profile for every case. Pi’s example vision model allows up to **1,568 × 1,568 pixels**, requires the padded base64 payload to be **under 512 KiB**, and sets **JPEG quality to 75**. Supply these limits directly to Pi so the comparison can run offline. [Model profile in Pi’s documentation](../vendor/pi/packages/coding-agent/docs/models.md#describe-model-input-and-caching)
+Today the RPC driver sends a text message. Extend it once to attach images declared in scenario YAML. After that, copy the RPC baseline, give it a distinct name, and declare its image inputs. The following fragment includes a file-backed case to illustrate how to supply a new image.
 
-| Case | Proposed input | What it tests |
+```yaml
+name: image-rpc-prompt-timing
+label: Prompt image · RPC timing without tools
+model:
+  inputLimits:
+    images:
+      resize: { maxWidth: 1568, maxHeight: 1568, maxBytes: 524288, jpegQuality: 75 }
+imageInputs:
+  placement: prompt
+  cases:
+    - { id: no-image, label: "No image (control)", control: true }
+    - id: below-limit
+      label: Image pass-through (below limit)
+      generate: { pattern: tiles, format: png, width: 640, height: 480 }
+    - { id: my-screenshot, label: Local screenshot, file: ./fixtures/my-screenshot.png }
+```
+
+Use `placement: prompt` for both templates. Allow `casesFile: ./fixtures/image-resize-cases.yaml` in place of inline `cases` so both templates can reference one YAML list containing the control and seven image definitions below. Resolve image paths relative to the YAML that declares them. Read the file or generate the seeded image once before measurement, then reuse its original bytes.
+
+Register the exact resize block from Pi’s documented vision-model example on the offline `faux/faux-1` model. Both dimensions may reach **1,568 px**, the padded base64 payload must be **under 512 KiB**, and the configured **JPEG quality is 75**. Pass the original image through the RPC prompt so Pi applies the model’s limits during the workload. [Model profile in Pi’s documentation](../vendor/pi/packages/coding-agent/docs/models.md#describe-model-input-and-caching)
+
+| Case label in reports | Proposed input | What it tests |
 | --- | --- | --- |
-| Below the limit | 640×480 tiled PNG | Cost of checking and returning an image that already fits. |
-| Exactly at the limit | 1568×1568 tiled PNG | Pass-through at the maximum dimensions while comfortably under the byte cap. |
+| No image (control) | Text only | Baseline for the same prompt with zero image blocks. |
+| Image pass-through (below limit) | 640×480 tiled PNG | Cost of checking and returning an image that already fits. |
+| Image pass-through (at pixel limit) | 1568×1568 tiled PNG | Pass-through at the maximum dimensions while comfortably under the byte cap. |
 | One pixel over | 1569×1568 tiled PNG | Cost of entering the resize path for one extra column. Use the same tile pattern as the exact-limit control. |
 | Moderate downscale | 2352×1560 grainy gradient JPEG | Reduce each dimension by a factor of 1.5 to reach 1568×1040. |
 | Large downscale | 4704×3120 grainy gradient JPEG | Reach the same output dimensions from four times as many input pixels as the moderate case. |
 | Byte limit only | 720×480 seeded noise PNG | Require a lower JPEG quality while keeping the original dimensions. |
 | Repeated downsizing | 1568×1568 seeded noise PNG | At the same dimensions as the exact-limit control, require further pixel reduction after the available JPEG qualities exceed the cap. |
 
-## Repository structure
+## Measurements
 
-Use the existing RPC text timing benchmark as the implementation template. Follow its scenario format, command-line interface, trial lifecycle and report layout. The image-specific work is generating fixtures, timing Pi’s resize call and checking the returned images. [Reference scenario](../scenarios/rpc-text-baseline.yaml) · [Reference runner](../scripts/rpc-text-baseline/run.mjs) · [Timing tests](../scripts/rpc-text-baseline/timing.test.mjs)
+**Harness speed.** Use the existing RPC timer for the 100-prompt image baseline. Prompt latency starts immediately before the driver writes the prompt to Pi and ends at `agent_settled`. Each prompt takes one assistant turn, including Pi’s image handling and the local model response, with tools and compaction off. Report session wall time, turns per second, and per-session prompt p50/p95 for the full run and its first and last quarters. Take medians across fresh sessions. [Timing implementation](../scripts/rpc-text-baseline/timing.mjs)
 
-| Part | Planned location and behavior |
-| --- | --- |
-| Scenario | `scenarios/image-resize.yaml` defines the schema version, scenario name, timing measurement, seed, run count, model profile and image cases. Include the launch command at the top. Pin the parent and candidate in that order in `piVersions`. |
-| Runner | `scripts/image-resize/run.mjs` defaults to the image scenario and supports the standard `--scenario`, `--runs`, `--out-dir` and `--help` flags. Reuse the shared scenario loader, run-directory helpers and trial ordering. Keep image generation alongside the runner. |
-| Scoring and tests | Keep timing summaries in `scripts/image-resize/timing.mjs` and test them alongside the runner in `timing.test.mjs`. Cover the median and p95 calculations, failure counts and a one-round run through the normal entry point. |
-| Trial records | Under `<results-root>/image-resize/timing/<target>/run-N/`, write `manifest.json` for the effective scenario, revision, environment and outcome, and `timings.json` for per-image samples. Use the shared numbered directory convention for repeat invocations. |
-| Published results | Use `benchmark_results/YYYY-MM-DD/image-resize/timing/` for `trials.json` and `summary.md`. Let the dated batch select the image comparison and generate its README links from that selection. The report should regenerate from saved trials alone. |
+### Peak resident memory per image
 
-The shared helpers already handle validated result paths, numbered runs, revision order and medians. The dated comparison reporter currently handles three named panels. Add an image panel for batches that select it, with image-specific fields for input and output dimensions, payload size and latency. [Run helpers](../scripts/coding-agent-benchmark.mjs) · [Suite helpers](../scripts/coding-agent-benchmark-suite.mjs) · [Comparison reporter](../scripts/benchmark-comparison/report.mjs) · [Example dated report](../benchmark_results/2026-12-10/README.md)
+Use a copy of the RPC image scenario with the same model limits, case list and pinned revisions. Apply these YAML overrides to configure the one-prompt run.
+
+```yaml
+name: image-rpc-prompt-peak-rss
+label: Prompt image · peak RSS
+measurement: timing
+promptCount: 1
+runs: 5
+peakRss: true
+```
+
+1. **Run one image per process.** Prepare the fixtures outside Pi. For each case, start a fresh Pi process and send one prompt with identical input bytes on both revisions. Use the same text alone for the no-image control. Let garbage collection run normally. Start with the 1568×1568 and 1569×1568 tiled PNGs. One extra column triggers encoding with nearly the same number of decoded pixels. Include the large JPEG and both byte-limit cases in the full seven-case comparison.
+2. **Read the peak inside Pi.** When `peakRss` is enabled, have the fixture read `process.resourceUsage().maxRSS` when Pi is ready and again when the prompt settles, before shutdown. The settled reading is the OS-recorded maximum resident memory of the Pi process since launch, including its image worker threads. Keep the ready reading and no-image control alongside it to show when startup sets the peak. Store both raw values in KiB in the trial manifest and in `trials.json`. [Node resource usage](https://nodejs.org/docs/latest-v22.x/api/process.html#processresourceusage)
+3. **Compare revisions.** Alternate the parent and candidate order across five paired rounds per case. Convert each settled peak to MiB by dividing by 1,024. In a dedicated peak-RSS table, report each revision’s median peak and min–max range, plus the candidate median minus the parent median in MiB. A negative difference means the candidate used less peak RAM.
 
 ## Implementation sequence
 
-1. **Prepare the inputs.** Load the scenario and build both revisions before timing. Use the same Node and Photon versions. Generate valid PNGs and JPEGs from the scenario seed once per comparison and give both revisions the same bytes.
-2. **Verify the cases before timing.** On the parent revision, record each output’s dimensions, format, padded base64 length, resize flag and content hash. Check that the two controls preserve the input bytes. For the byte-limited cases, inspect candidate sizes outside the timed run and adjust the fixture texture if needed to reach the intended path. Freeze the fixtures before comparing revisions.
-3. **Measure Pi’s resize call.** Start a monotonic timer immediately before passing the in-memory image and limits to `resizeImage`. Stop when the call resolves. This includes worker startup, image transfer, decoding, resizing, encoding and worker teardown. Fixture generation, disk access for fixtures, output validation and model inference fall outside the interval.
-4. **Pair the trials.** Run one untimed warm-up per case and revision, then 20 measured rounds on the same machine. In each round, run each revision in a fresh process with the same case order. Alternate which revision goes first and rotate the starting case across rounds. Record a failed worker call or output mismatch in the trial manifest.
-5. **Report the comparison.** Show completed and started trials for each revision and calculate latency from completed, comparable trials. For each case, show input and output dimensions, payload size, median and p95 milliseconds per image, and the absolute and percentage change in median time from the first configured target. Retain image hashes with the trial records.
+1. **Extend prompt input handling.** Teach the scenario loader to read the optional image definitions and expand them into one trial workload per case. Append the case ID to the scenario name for result directories, for example `image-rpc-prompt-timing-below-limit` or `image-rpc-prompt-timing-no-image`. The driver attaches the prebuilt image in the RPC prompt’s `images` field. For the no-image control and existing text scenarios, it sends the usual text prompt. [RPC driver](../scripts/coding-agent-benchmark.mjs)
+2. **Verify the workload outside measurement.** In a disposable session, check the active model limits and inspect the newest image reaching the faux provider. Record input and output hashes, MIME types, dimensions and base64 lengths. Check that the two pass-through images preserve their bytes, that the byte-limited cases reach their intended fallback, and that the no-image control delivers zero images. Freeze the inputs and verify the encoding change produces byte-identical outputs on both revisions. Flag an omitted image, a mismatched output or an unsupported profile in the trial record.
+3. **Use the existing RPC runner.** Add the two image templates listed above under `scenarios/`, each with its launch command. Run either template with `node scripts/rpc-text-baseline/run.mjs --scenario <template>`. Build targets before measurement, use the same host and Node/Photon versions for the parent and candidate, and follow the existing five fresh sessions per case and revision. Rotate target order each round. Keep the existing `--runs` and `--out-dir` overrides. [Timing runner](../scripts/rpc-text-baseline/run.mjs)
+4. **Extend trial records and reports.** Use the existing `timing/` layout for each scenario’s manifests and timing samples. Include ready and settled peak RSS readings for the one-prompt scenario. Record the source YAML, scenario name and label, case ID and label, fixture hash, model limits, revision and prompt count. Use the scenario and case labels in console output, suite summaries and the dated README. Show completed/started trials, the change from the first revision for the same image, and the difference from the no-image control on the same revision. Let each dated batch select its case-specific sources and rebuild the Markdown tables from `trials.json`. [Comparison reporter](../scripts/benchmark-comparison/report.mjs) · [Existing dated report](../benchmark_results/2026-12-10/README.md)
 
-The benchmark will be ready to use when each case demonstrably exercises its intended path, both revisions return byte-identical images within the limits, and the summary can be reproduced from the saved trials. Report the pass-through controls separately so an improvement on large images cannot hide a regression on small ones.
+**Acceptance check.** Exercise all seven image cases and the no-image control through both templates. For timing, verify 100 settled prompts and 100 latency samples per run. For peak RSS, verify one settled prompt per process, a positive ready peak, a settled peak at least as high, and a summary reproducible from the saved KiB readings. Confirm zero tool calls and compactions in both scenarios and verify that historical text scenarios still reproduce their reports. Adding a new local PNG or JPEG to a scenario should require only the file and a YAML entry.
