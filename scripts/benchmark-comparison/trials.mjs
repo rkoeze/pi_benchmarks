@@ -16,8 +16,8 @@ function modelId({ model, requestedModel }) {
 }
 
 function settingsOf(m, legacyHost) {
-  // Keep suite defaults out of the workload; the manifest records the effective measurement settings.
-  const { piVersions, runs, measurement, postGcEvery, ...workload } = m.scenario;
+  // Scenario documentation and suite defaults do not affect the measured workload.
+  const { description, piVersions, runs, measurement, postGcEvery, ...workload } = m.scenario;
   return {
     host: m.host ?? legacyHost ?? null, nodeVersion: m.nodeVersion, nodeExecutable: m.nodeExecutable ?? null,
     rpcClientRevision: m.rpcClientRevision, model: modelId(m),

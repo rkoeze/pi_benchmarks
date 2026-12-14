@@ -1,6 +1,10 @@
 # Run: node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-timing.yaml
 version: 1
 name: image-rpc-prompt-timing
+description: >-
+  Times 100 RPC prompts per case, reusing the same image throughout each
+  session. Compare latency and throughput against the text-only and
+  pass-through cases to spot slowdowns from resizing and encoding images.
 label: Prompt image · RPC timing without tools
 measurement: timing
 piVersions:

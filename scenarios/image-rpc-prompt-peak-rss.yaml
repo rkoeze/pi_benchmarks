@@ -1,6 +1,10 @@
 # Run: node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-peak-rss.yaml
 version: 1
 name: image-rpc-prompt-peak-rss
+description: >-
+  Records peak resident memory in a fresh Pi process when it is ready and
+  again when one RPC prompt settles. Compare these readings with the text-only
+  control to identify memory spikes from decoding, resizing and encoding images.
 label: Prompt image · peak RSS
 measurement: timing
 piVersions:

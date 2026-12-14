@@ -2,6 +2,10 @@
 # Same seeded workload as tool-results-auto-compaction.yaml, measured after forced GC.
 version: 1
 name: post-gc-heap-growth
+description: >-
+  Forces garbage collection every 250 prompts during 2,000 simulated file
+  reads with automatic compaction enabled. Compare the first and last heap
+  samples to distinguish retained memory growth from temporary allocations.
 measurement: memory
 postGcEvery: 250  # Sample every 250 settled prompts and at the endpoint.
 piVersions: [v1.3.0, v1.4.0, v1.5.0, v1.6.0, v1.7.0, v1.8.0, v1.9.0]

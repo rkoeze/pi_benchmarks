@@ -24,6 +24,7 @@ function tempDir(t) {
 
 test("both templates use the same seven inputs and text control in five alternating rounds", { skip: !installed }, () => {
   const a = template(timing), b = template(peak);
+  for (const scenario of [a, b]) assert.match(scenario.description, /\S/, scenario.name);
   assert.deepEqual([a.name, a.promptCount, a.runs, b.name, b.promptCount, b.runs, b.peakRss], [timing, 100, 5, peak, 1, 5, true]);
   for (const field of ["model", "piVersions", "seed", "imageInputs", "prompt", "finalResponse"]) assert.deepEqual(a[field], b[field]);
   assert.deepEqual(a.model.inputLimits.images.resize, { maxWidth: 1568, maxHeight: 1568, maxBytes: 524288, jpegQuality: 75 });

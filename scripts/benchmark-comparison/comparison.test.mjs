@@ -43,7 +43,7 @@ test("a panel counts matching starts, including timeouts; settings differences a
   const dir = tempDir(t), panel = "post-gc";
   const ref = fixture(dir, panel, a, 1);
   for (const round of [2, 3]) fixture(dir, panel, a, round, timeout);
-  fixture(dir, panel, a, 4);
+  fixture(dir, panel, a, 4, { scenario: { ...ref.scenario, description: "Updated scenario documentation." } });
   // A YAML interval overridden to the same effective cadence is not a different workload.
   fixture(dir, panel, a, 5, { scenario: { ...ref.scenario, measurement: "memory", postGcEvery: 250 } });
   const variants = [
@@ -152,7 +152,8 @@ test("each published dataset has a matching, runnable scenario definition", {
     const suite = dirname(dirname(sources[panel])), [name] = suite.split("/");
     const { settings } = readJson(join(december, suite, "trials.json"));
     const path = join(root, "scenarios", name + ".yaml");
-    const { piVersions, runs, measurement, postGcEvery = null, ...workload } = loadScenario(path, settings.measurement);
+    const { description, piVersions, runs, measurement, postGcEvery = null, ...workload } = loadScenario(path, settings.measurement);
+    assert.match(description, /\S/, path);
     assert.equal(workload.name, name);
     assert.deepEqual({ piVersions, runs, measurement, postGcEvery },
       { piVersions: releases, runs: 5, measurement: settings.measurement, postGcEvery: settings.postGcEvery });
