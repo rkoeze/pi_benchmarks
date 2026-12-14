@@ -2,7 +2,7 @@
 version: 1
 name: image-rpc-prompt-timing
 description: >-
-  Times 100 RPC prompts per case, reusing the same image throughout each
+  Times 20 RPC prompts per case, reusing the same image throughout each
   session. Compare latency and throughput against the text-only and
   pass-through cases to spot slowdowns from resizing and encoding images.
 label: Prompt image · RPC timing without tools
@@ -10,8 +10,8 @@ measurement: timing
 piVersions:
   - "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00"
   - "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"
-runs: 5
-promptCount: 100
+runs: 3
+promptCount: 20
 toolCallsPerPrompt: 0
 seed: 42
 

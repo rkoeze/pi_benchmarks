@@ -22,14 +22,18 @@ function tempDir(t) {
   return dir;
 }
 
-test("both templates use the same seven inputs and text control in five alternating rounds", { skip: !installed }, () => {
+test("both templates use the same seven inputs and control with three timing rounds and five peak rounds", { skip: !installed }, () => {
   const a = template(timing), b = template(peak);
   for (const scenario of [a, b]) assert.match(scenario.description, /\S/, scenario.name);
-  assert.deepEqual([a.name, a.promptCount, a.runs, b.name, b.promptCount, b.runs, b.peakRss], [timing, 100, 5, peak, 1, 5, true]);
+  assert.deepEqual([a.name, a.promptCount, a.runs, b.name, b.promptCount, b.runs, b.peakRss], [timing, 20, 3, peak, 1, 5, true]);
   for (const field of ["model", "piVersions", "seed", "imageInputs", "prompt", "finalResponse"]) assert.deepEqual(a[field], b[field]);
   assert.deepEqual(a.model.inputLimits.images.resize, { maxWidth: 1568, maxHeight: 1568, maxBytes: 524288, jpegQuality: 75 });
   const versions = ["fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00", "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"];
-  for (let round = 0; round < 5; round++) assert.deepEqual(roundOrder(a.piVersions, round), round % 2 ? versions.toReversed() : versions);
+  for (const scenario of [a, b]) {
+    for (let round = 0; round < scenario.runs; round++) {
+      assert.deepEqual(roundOrder(scenario.piVersions, round), round % 2 ? versions.toReversed() : versions);
+    }
+  }
   const workloads = prepareWorkloads(a);
   assert.deepEqual(workloads.map(({ scenario: { imageCase: { input } } }) => input && [input.mimeType, input.width, input.height]), [
     ["image/png", 1568, 1568], ["image/png", 1569, 1568], null, ["image/png", 640, 480], ["image/jpeg", 2352, 1560],
@@ -104,11 +108,15 @@ test("RPC probes, samples and raw peaks survive collection and replay without ma
   for (const name of [timing, peak]) {
     const s = template(name), path = join(dir, `${name}.yaml`);
     delete s.piVersions; // No network or release builds in tests.
-    // Control need not come first.
-    s.imageInputs.cases = s.imageInputs.cases.filter(c => c.control || c.id === "below-limit").toReversed();
+    // A skipped fixture must not even be read, and the control need not come first.
+    const expected = s.imageInputs.cases.filter(c => c.control || c.id === "below-limit").toReversed();
+    s.imageInputs.cases = [...expected, { id: "skip", label: "Skip", file: "./missing.png" }];
     writeFileSync(path, JSON.stringify(s));
-    const log = execFileSync(process.execPath, [runner, "--scenario", path, "--runs", "1", "--out-dir", dir], { encoding: "utf8", timeout: 60000 });
-    for (const item of s.imageInputs.cases) {
+    const cli = name === timing ? join(root, "scripts/run.mjs") : runner;
+    const log = execFileSync(process.execPath, [cli, "--scenario", path, "--case", "below-limit", "--runs", "1", "--out-dir", dir],
+      { encoding: "utf8", timeout: 60000 });
+    assert.ok(!existsSync(join(dir, `${name}-skip`)));
+    for (const item of expected) {
       const panel = `${name}-${item.id}`, suite = `${panel}/timing`;
       const { trials, settings } = readJson(join(dir, suite, "trials.json"));
       assert.equal(trials.length, 1);

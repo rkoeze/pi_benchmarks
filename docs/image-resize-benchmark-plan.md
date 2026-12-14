@@ -1,18 +1,26 @@
 # Implementation plan for image workloads in the Pi benchmark suite
 
-Compare the change that skips unused image encodings (`f4e6b6e9f`) with its parent (`fa1dfe547`) on seven image cases. Measure prompt latency and throughput in a 100-prompt session, and peak resident set size (RSS) in a fresh Pi process handling one prompt. Both scenarios attach images directly to RPC prompts. A developer should be able to add an image workload by writing scenario YAML and supplying its images. [Pi change](https://github.com/rkoeze/pi/commit/f4e6b6e9fdf46f4736577f4e216e41ef64a00edf)
+Compare the change that skips unused image encodings (`f4e6b6e9f`) with its parent (`fa1dfe547`) on seven image cases. Measure prompt latency and throughput in a 20-prompt session, and peak resident set size (RSS) in a fresh Pi process handling one prompt. Both scenarios attach images directly to RPC prompts. A developer should be able to add an image workload by writing scenario YAML and supplying its images. [Pi change](https://github.com/rkoeze/pi/commit/f4e6b6e9fdf46f4736577f4e216e41ef64a00edf)
 
 ## Run and replay the comparison
 
 From the repository root, initialize `vendor/pi` and install its locked dependencies if needed (`git submodule update --init vendor/pi` and `npm ci --ignore-scripts --prefix vendor/pi`). Run the templates sequentially on the same host:
 
 ```sh
+node scripts/run.mjs --list
 out=benchmark_results/$(date -u +%F)
-node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-peak-rss.yaml --out-dir "$out"
-node scripts/rpc-text-baseline/run.mjs --scenario scenarios/image-rpc-prompt-timing.yaml --out-dir "$out"
+node scripts/run.mjs --scenario image-rpc-prompt-peak-rss --scenario image-rpc-prompt-timing --out-dir "$out"
 ```
 
-Add `--runs 1` to each command for a single paired round. Each case gets a `timing/` suite (`timing-run-2/` on a rerun) with `summary.md` and `trials.json`. Verification uses disposable processes; a failed check records one failed attempt for the affected target without measuring an invalid workload. To add a local image to both templates, add a `file:` entry to [the shared case list](../scenarios/fixtures/image-resize-cases.yaml). The path is relative to that list. Optional `expect` fields assert pass-through, output dimensions or the byte-only JPEG fallback quality.
+Repeat `--scenario` to run only the named scenarios in order. You can also pass a YAML path with a declared `measurement`. Use `--all` instead to run every scenario, including the text, tool and heap benchmarks. Add `--list` to preview a selection without building Pi. Add `--runs 1` to override the defaults for a single round per selected scenario.
+
+For image scenarios, repeat `--case` to select specific case IDs. The runner includes the no-image control automatically. For example, to compare the pixel boundary without running any other images:
+
+```sh
+node scripts/run.mjs --scenario image-rpc-prompt-timing --case at-limit --case one-pixel-over
+```
+
+Each case gets a `timing/` suite (`timing-run-2/` on a rerun) with `summary.md` and `trials.json`. Verification uses disposable processes; a failed check records one failed attempt for the affected target without measuring an invalid workload. To add a local image to both templates, add a `file:` entry to [the shared case list](../scenarios/fixtures/image-resize-cases.yaml). The path is relative to that list. Optional `expect` fields assert pass-through, output dimensions or the byte-only JPEG fallback quality.
 
 Select the cases for a dated report in `$out/benchmark-comparison.json`. Use the `<name>-<case-id>` keys in display order, pointing to one reference trial per suite. For example, this selects just the peak-RSS control and one image:
 
@@ -35,10 +43,10 @@ Give each planned template in `scenarios/` an `image-` filename and use its file
 
 | Planned scenario file | Report heading | Existing scenario and image workload |
 | --- | --- | --- |
-| `image-rpc-prompt-timing.yaml` | Prompt image · RPC timing without tools | Use `rpc-text-baseline`. Attach an image to each of 100 prompts, with tools and compaction off. |
+| `image-rpc-prompt-timing.yaml` | Prompt image · RPC timing without tools | Use `rpc-text-baseline`. Attach an image to each of 20 prompts, with tools and compaction off. |
 | `image-rpc-prompt-peak-rss.yaml` | Prompt image · peak RSS | Use `rpc-text-baseline` with one prompt per process, tools and compaction off, and normal garbage collection. Attach one prebuilt image and read peak RSS when the prompt settles. |
 
-Give each case its own fresh session so every prompt in that session exercises the same image. Include a no-image control for each scenario and revision, using the same model settings, seed, text payloads and run count. Compare the parent and candidate on the same case. Use each revision’s control to see how much an image adds to its workload. With two scenarios, eight cases (seven images and one control), two revisions and five runs per combination, the comparison takes **160 measured sessions**. [RPC baseline](../scenarios/rpc-text-baseline.yaml)
+Give each case its own fresh session so every prompt in that session exercises the same image. Include a no-image control for each scenario and revision, using the same model settings, seed, text payloads and run count. Compare the parent and candidate on the same case. Use each revision’s control to see how much an image adds to its workload. Timing uses three rounds per case and revision; peak RSS uses five. Across eight cases (seven images and one control) and two revisions, that gives **48 timing sessions** (960 prompts) and **80 peak-RSS sessions** (one prompt each), or **128 measured sessions**. [RPC baseline](../scenarios/rpc-text-baseline.yaml)
 
 ## Selecting releases and PR commits
 
@@ -96,7 +104,7 @@ Register the exact resize block from Pi’s documented vision-model example on t
 
 ## Measurements
 
-**Harness speed.** Use the existing RPC timer for the 100-prompt image baseline. Prompt latency starts immediately before the driver writes the prompt to Pi and ends at `agent_settled`. Each prompt takes one assistant turn, including Pi’s image handling and the local model response, with tools and compaction off. Report session wall time, turns per second, and per-session prompt p50/p95 for the full run and its first and last quarters. Take medians across fresh sessions. [Timing implementation](../scripts/rpc-text-baseline/timing.mjs)
+**Harness speed.** Use the existing RPC timer for the 20-prompt image baseline. Prompt latency starts immediately before the driver writes the prompt to Pi and ends at `agent_settled`. Each prompt takes one assistant turn, including Pi’s image handling and the local model response, with tools and compaction off. Report session wall time, turns per second, and per-session prompt p50/p95 for the full run and its first and last quarters. Take medians across three fresh sessions. Each quarter contains only five prompts, so its p95 is the slowest prompt in that quarter. [Timing implementation](../scripts/rpc-text-baseline/timing.mjs)
 
 ### Peak resident memory per image
 
@@ -119,7 +127,7 @@ peakRss: true
 
 1. **Extend prompt input handling.** Teach the scenario loader to read the optional image definitions and expand them into one trial workload per case. Append the case ID to the scenario name for result directories, for example `image-rpc-prompt-timing-below-limit` or `image-rpc-prompt-timing-no-image`. The driver attaches the prebuilt image in the RPC prompt’s `images` field. For the no-image control and existing text scenarios, it sends the usual text prompt. [RPC driver](../scripts/coding-agent-benchmark.mjs)
 2. **Verify the workload outside measurement.** In a disposable session, check the active model limits and inspect the newest image reaching the faux provider. Record input and output hashes, MIME types, dimensions and base64 lengths. Check that the two pass-through images preserve their bytes, that the byte-limited cases reach their intended fallback, and that the no-image control delivers zero images. Freeze the inputs and verify the encoding change produces byte-identical outputs on both revisions. Flag an omitted image, a mismatched output or an unsupported profile in the trial record.
-3. **Use the existing RPC runner.** Add the two image templates listed above under `scenarios/`, each with its launch command. Run either template with `node scripts/rpc-text-baseline/run.mjs --scenario <template>`. Build targets before measurement, use the same host and Node/Photon versions for the parent and candidate, and follow the existing five fresh sessions per case and revision. Rotate target order each round. Keep the existing `--runs` and `--out-dir` overrides. [Timing runner](../scripts/rpc-text-baseline/run.mjs)
+3. **Use the existing RPC runner.** Add the two image templates listed above under `scenarios/`, each with its launch command. Run either template with `node scripts/rpc-text-baseline/run.mjs --scenario <template>`. Build targets before measurement, use the same host and Node/Photon versions for the parent and candidate, and use each template’s configured number of fresh sessions per case and revision. Rotate target order each round. Keep the existing `--runs` and `--out-dir` overrides. [Timing runner](../scripts/rpc-text-baseline/run.mjs)
 4. **Extend trial records and reports.** Use the existing `timing/` layout for each scenario’s manifests and timing samples. Include ready and settled peak RSS readings for the one-prompt scenario. Record the source YAML, scenario name and label, case ID and label, fixture hash, model limits, revision and prompt count. Use the scenario and case labels in console output, suite summaries and the dated README. Show completed/started trials, the change from the first revision for the same image, and the difference from the no-image control on the same revision. Let each dated batch select its case-specific sources and rebuild the Markdown tables from `trials.json`. [Comparison reporter](../scripts/benchmark-comparison/report.mjs) · [Existing dated report](../benchmark_results/2026-12-10/README.md)
 
-**Acceptance check.** Exercise all seven image cases and the no-image control through both templates. For timing, verify 100 settled prompts and 100 latency samples per run. For peak RSS, verify one settled prompt per process, a positive ready peak, a settled peak at least as high, and a summary reproducible from the saved KiB readings. Confirm zero tool calls and compactions in both scenarios and verify that historical text scenarios still reproduce their reports. Adding a new local PNG or JPEG to a scenario should require only the file and a YAML entry.
+**Acceptance check.** Exercise all seven image cases and the no-image control through both templates. For timing, verify 20 settled prompts and 20 latency samples per run. For peak RSS, verify one settled prompt per process, a positive ready peak, a settled peak at least as high, and a summary reproducible from the saved KiB readings. Confirm zero tool calls and compactions in both scenarios and verify that historical text scenarios still reproduce their reports. Adding a new local PNG or JPEG to a scenario should require only the file and a YAML entry.

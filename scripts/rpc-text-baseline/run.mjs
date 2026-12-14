@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { buildRelease, check, createRunDirectory, loadScenario, piTargets, root, runBenchmark, scenarioResultsDir } from "../coding-agent-benchmark.mjs";
 import { positiveInteger, roundOrder, workloadName } from "../coding-agent-benchmark-suite.mjs";
 import { collectPanel } from "../benchmark-comparison/trials.mjs";
-import { photonVersion, prepareWorkloads, verifyImages } from "./images.mjs";
+import { photonVersion, prepareWorkloads, selectImageCases, verifyImages } from "./images.mjs";
 import { comparisonReport, imageSummary, peakRssReport, summarizeTiming } from "./timing.mjs";
 
 const defaultScenario = "scenarios/rpc-text-baseline.yaml";
@@ -34,19 +34,21 @@ async function probe(workload, targets, options, builds) {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    scenario: { type: "string" }, "out-dir": { type: "string" }, runs: { type: "string" },
+    scenario: { type: "string" }, case: { type: "string", multiple: true },
+    "out-dir": { type: "string" }, runs: { type: "string" },
     help: { type: "boolean", short: "h" },
   } });
   if (values.help) {
-    console.log("Usage: node scripts/rpc-text-baseline/run.mjs [--scenario <file.yaml>] [--runs N] [--out-dir <results-root>]\n" +
+    console.log("Usage: node scripts/rpc-text-baseline/run.mjs [--scenario <file.yaml>] [--case <id>] [--runs N] [--out-dir <results-root>]\n" +
       `Default scenario: ${defaultScenario}. Results go under <results-root>/<scenario-name>[-<case-id>]/timing/.\n` +
+      "--case selects an image case (repeatable; the no-image control is included automatically).\n" +
       "--runs overrides the scenario's runs (fresh sessions per version and case; 5 if omitted).");
     return;
   }
   const cliRuns = values.runs === undefined ? undefined : positiveInteger(Number(values.runs), "--runs");
   check(values["out-dir"] !== "", "--out-dir must not be empty");
   const scenarioPath = resolve(values.scenario ?? join(root, defaultScenario));
-  const scenario = loadScenario(scenarioPath, "timing");
+  const scenario = selectImageCases(loadScenario(scenarioPath, "timing"), values.case);
   const runs = cliRuns ?? positiveInteger(scenario.runs ?? 5, "scenario.runs");
   positiveInteger(scenario.promptCount, "promptCount");
   const outputRoot = resolve(values["out-dir"] ?? join(root, "benchmark_results"));

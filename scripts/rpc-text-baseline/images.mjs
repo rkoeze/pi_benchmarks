@@ -50,6 +50,18 @@ export function loadImageCases(scenario, path) {
   });
 }
 
+// Filter before reading or generating fixtures. Keep the control for same-revision deltas.
+export function selectImageCases(scenario, ids) {
+  if (!ids?.length) return scenario;
+  assert(scenario.imageInputs, `--case requires an image scenario, got ${scenario.name}`);
+  const { cases } = scenario.imageInputs;
+  for (const id of ids) {
+    assert(cases.some(item => item.id === id), `Unknown image case '${id}' for ${scenario.name}`);
+  }
+  const selected = cases.filter(item => item.control || ids.includes(item.id));
+  return { ...scenario, imageInputs: { ...scenario.imageInputs, cases: selected } };
+}
+
 function generateImage({ pattern, width, height, format }, seed) {
   // One xorshift32 sample per pixel; the two tile boundaries share exactly the same pattern.
   let state = seed >>> 0 || 1;
