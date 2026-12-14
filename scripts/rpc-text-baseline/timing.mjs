@@ -29,10 +29,10 @@ function difference(value, reference, scale = 1) {
   return value == null || reference == null ? "—" : ((value - reference) / scale).toFixed(3);
 }
 
-export function comparisonReport(releases, trials, controlTrials) {
+export function comparisonReport(releases, trials, controlTrials, display = String) {
   const controls = controlTrials && controlMedians(releases, controlTrials, t => t.elapsedMs);
   const sessions = [
-    `| Pi | Completed / started | Median session (s) | Min–max (s) | Change vs ${releases[0]} | Median turns/s |` +
+    `| Pi | Completed / started | Median session (s) | Min–max (s) | Change vs ${display(releases[0])} | Median turns/s |` +
       (controls ? " Δ vs no image (s) |" : ""),
     "| --- | ---: | ---: | ---: | ---: | ---: |" + (controls ? " ---: |" : ""),
   ];
@@ -49,19 +49,19 @@ export function comparisonReport(releases, trials, controlTrials) {
     const med = (field, digits) => range(completed.map(field))?.median.toFixed(digits) ?? "—";
     const spread = time ? `${seconds(time.min)}–${seconds(time.max)}` : "—";
     const delta = controls ? ` ${difference(time?.median, controls.get(release), 1000)} |` : "";
-    sessions.push(`| ${release} | ${completed.length}/${started} | ${time ? seconds(time.median) : "—"} | ${spread} | ${change} | ${med(t => t.turnsPerSecond, 1)} |${delta}`);
+    sessions.push(`| ${display(release)} | ${completed.length}/${started} | ${time ? seconds(time.median) : "—"} | ${spread} | ${change} | ${med(t => t.turnsPerSecond, 1)} |${delta}`);
     const cells = ["prompt", "firstQuarter", "lastQuarter"].flatMap(window =>
       ["p50Ms", "p95Ms"].map(key => med(t => t[window]?.[key], 2)));
-    latencies.push(`| ${release} | ${cells.join(" | ")} |`);
+    latencies.push(`| ${display(release)} | ${cells.join(" | ")} |`);
   }
   return [...sessions, "", ...latencies, ""].join("\n");
 }
 
-export function peakRssReport(releases, trials, controlTrials = []) {
+export function peakRssReport(releases, trials, controlTrials = [], display = String) {
   const settled = t => t.peakRssKiB.settled / 1024;
   const controls = controlMedians(releases, controlTrials, settled);
   const rows = [
-    `| Pi | Completed / started | Median ready (MiB) | Median peak (MiB) | Min–max peak (MiB) | Δ vs ${releases[0]} (MiB) | Δ vs no image (MiB) |`,
+    `| Pi | Completed / started | Median ready (MiB) | Median peak (MiB) | Min–max peak (MiB) | Δ vs ${display(releases[0])} (MiB) | Δ vs no image (MiB) |`,
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
   let baseline;
@@ -70,14 +70,14 @@ export function peakRssReport(releases, trials, controlTrials = []) {
     const peak = range(completed.map(settled));
     if (release === releases[0]) baseline = peak?.median;
     const spread = peak ? `${peak.min.toFixed(3)}–${peak.max.toFixed(3)}` : "—";
-    rows.push(`| ${release} | ${completed.length}/${started} | ${ready?.median.toFixed(3) ?? "—"} | ${peak?.median.toFixed(3) ?? "—"} | ` +
+    rows.push(`| ${display(release)} | ${completed.length}/${started} | ${ready?.median.toFixed(3) ?? "—"} | ${peak?.median.toFixed(3) ?? "—"} | ` +
       `${spread} | ${difference(peak?.median, baseline)} | ${difference(peak?.median, controls.get(release))} |`);
   }
   return [...rows, ""].join("\n");
 }
 
 // Select the control from the same scenario and environment, independent of batch ordering.
-export function imageTables(data, releases, datasets) {
+export function imageTables(data, releases, datasets, display) {
   const { workload } = data.settings;
   const controls = datasets.filter(({ settings: { workload: w } }) => w.name === workload.name && w.imageCase?.control);
   const [control] = controls;
@@ -88,7 +88,7 @@ export function imageTables(data, releases, datasets) {
     }
   }
   const report = workload.peakRss ? peakRssReport : comparisonReport;
-  return report(releases, data.trials, control?.trials ?? []);
+  return report(releases, data.trials, control?.trials ?? [], display);
 }
 
 export function imageSummary(data, releases, datasets) {

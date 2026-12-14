@@ -1,0 +1,434 @@
+{
+  "panel": "image-rpc-prompt-peak-rss-no-image",
+  "suite": "image-rpc-prompt-peak-rss-no-image/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-peak-rss",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · peak RSS",
+      "promptCount": 1,
+      "peakRss": true,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "no-image",
+        "label": "No image (control)",
+        "control": true,
+        "input": null
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-peak-rss.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 154496,
+        "settled": 154944
+      },
+      "elapsedMs": 5.235541999994894,
+      "turnsPerSecond": 191.0021923233498,
+      "prompt": {
+        "p50Ms": 5.235541999994894,
+        "p95Ms": 5.235541999994894
+      },
+      "firstQuarter": {
+        "p50Ms": 5.235541999994894,
+        "p95Ms": 5.235541999994894
+      },
+      "lastQuarter": {
+        "p50Ms": 5.235541999994894,
+        "p95Ms": 5.235541999994894
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 153184,
+        "settled": 153632
+      },
+      "elapsedMs": 6.088999999999942,
+      "turnsPerSecond": 164.23057973394802,
+      "prompt": {
+        "p50Ms": 6.088999999999942,
+        "p95Ms": 6.088999999999942
+      },
+      "firstQuarter": {
+        "p50Ms": 6.088999999999942,
+        "p95Ms": 6.088999999999942
+      },
+      "lastQuarter": {
+        "p50Ms": 6.088999999999942,
+        "p95Ms": 6.088999999999942
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152816,
+        "settled": 153248
+      },
+      "elapsedMs": 5.501083000002836,
+      "turnsPerSecond": 181.7823872134786,
+      "prompt": {
+        "p50Ms": 5.501083000002836,
+        "p95Ms": 5.501083000002836
+      },
+      "firstQuarter": {
+        "p50Ms": 5.501083000002836,
+        "p95Ms": 5.501083000002836
+      },
+      "lastQuarter": {
+        "p50Ms": 5.501083000002836,
+        "p95Ms": 5.501083000002836
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152720,
+        "settled": 153168
+      },
+      "elapsedMs": 5.766125000001921,
+      "turnsPerSecond": 173.42669470392454,
+      "prompt": {
+        "p50Ms": 5.766125000001921,
+        "p95Ms": 5.766125000001921
+      },
+      "firstQuarter": {
+        "p50Ms": 5.766125000001921,
+        "p95Ms": 5.766125000001921
+      },
+      "lastQuarter": {
+        "p50Ms": 5.766125000001921,
+        "p95Ms": 5.766125000001921
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152656,
+        "settled": 153136
+      },
+      "elapsedMs": 4.936750000000757,
+      "turnsPerSecond": 202.56241454395033,
+      "prompt": {
+        "p50Ms": 4.936750000000757,
+        "p95Ms": 4.936750000000757
+      },
+      "firstQuarter": {
+        "p50Ms": 4.936750000000757,
+        "p95Ms": 4.936750000000757
+      },
+      "lastQuarter": {
+        "p50Ms": 4.936750000000757,
+        "p95Ms": 4.936750000000757
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 155120,
+        "settled": 155888
+      },
+      "elapsedMs": 5.731208999997762,
+      "turnsPerSecond": 174.48325475486772,
+      "prompt": {
+        "p50Ms": 5.731208999997762,
+        "p95Ms": 5.731208999997762
+      },
+      "firstQuarter": {
+        "p50Ms": 5.731208999997762,
+        "p95Ms": 5.731208999997762
+      },
+      "lastQuarter": {
+        "p50Ms": 5.731208999997762,
+        "p95Ms": 5.731208999997762
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 156192,
+        "settled": 156800
+      },
+      "elapsedMs": 5.609708000003593,
+      "turnsPerSecond": 178.26239797140235,
+      "prompt": {
+        "p50Ms": 5.609708000003593,
+        "p95Ms": 5.609708000003593
+      },
+      "firstQuarter": {
+        "p50Ms": 5.609708000003593,
+        "p95Ms": 5.609708000003593
+      },
+      "lastQuarter": {
+        "p50Ms": 5.609708000003593,
+        "p95Ms": 5.609708000003593
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 155072,
+        "settled": 155536
+      },
+      "elapsedMs": 4.847416000004159,
+      "turnsPerSecond": 206.2954778379124,
+      "prompt": {
+        "p50Ms": 4.847416000004159,
+        "p95Ms": 4.847416000004159
+      },
+      "firstQuarter": {
+        "p50Ms": 4.847416000004159,
+        "p95Ms": 4.847416000004159
+      },
+      "lastQuarter": {
+        "p50Ms": 4.847416000004159,
+        "p95Ms": 4.847416000004159
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 155824,
+        "settled": 156288
+      },
+      "elapsedMs": 5.1021249999976135,
+      "turnsPerSecond": 195.9967660534518,
+      "prompt": {
+        "p50Ms": 5.1021249999976135,
+        "p95Ms": 5.1021249999976135
+      },
+      "firstQuarter": {
+        "p50Ms": 5.1021249999976135,
+        "p95Ms": 5.1021249999976135
+      },
+      "lastQuarter": {
+        "p50Ms": 5.1021249999976135,
+        "p95Ms": 5.1021249999976135
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-no-image",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 0,
+        "output": null
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 156400,
+        "settled": 156848
+      },
+      "elapsedMs": 5.203291999998328,
+      "turnsPerSecond": 192.18602377116667,
+      "prompt": {
+        "p50Ms": 5.203291999998328,
+        "p95Ms": 5.203291999998328
+      },
+      "firstQuarter": {
+        "p50Ms": 5.203291999998328,
+        "p95Ms": 5.203291999998328
+      },
+      "lastQuarter": {
+        "p50Ms": 5.203291999998328,
+        "p95Ms": 5.203291999998328
+      }
+    }
+  ],
+  "excluded": []
+}

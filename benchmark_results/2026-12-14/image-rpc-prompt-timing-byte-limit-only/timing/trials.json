@@ -1,0 +1,469 @@
+{
+  "panel": "image-rpc-prompt-timing-byte-limit-only",
+  "suite": "image-rpc-prompt-timing-byte-limit-only/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-timing",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · RPC timing without tools",
+      "promptCount": 100,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "byte-limit-only",
+        "label": "Byte limit only",
+        "generate": {
+          "pattern": "noise",
+          "format": "png",
+          "width": 720,
+          "height": 480
+        },
+        "expect": {
+          "width": 720,
+          "height": 480,
+          "jpegQuality": 55
+        },
+        "input": {
+          "sha256": "16204f012b77a5ef7d104a239ee8da672a48e4b0f00447fe84875d1160d6d279",
+          "mimeType": "image/png",
+          "width": 720,
+          "height": 480,
+          "base64Length": 1844072
+        }
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-timing.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 15306.342749999836,
+      "turnsPerSecond": 6.533239300420153,
+      "prompt": {
+        "p50Ms": 148.89031249983236,
+        "p95Ms": 155.94774999981746
+      },
+      "firstQuarter": {
+        "p50Ms": 144.32108299992979,
+        "p95Ms": 147.01591699989513
+      },
+      "lastQuarter": {
+        "p50Ms": 153.85566699970514,
+        "p95Ms": 158.34716599993408
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 15298.9482499999,
+      "turnsPerSecond": 6.536397036312653,
+      "prompt": {
+        "p50Ms": 148.79893749998882,
+        "p95Ms": 156.04766599973664
+      },
+      "firstQuarter": {
+        "p50Ms": 144.05212499992922,
+        "p95Ms": 147.03095800010487
+      },
+      "lastQuarter": {
+        "p50Ms": 154.2431669998914,
+        "p95Ms": 159.1423749998212
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 15137.065249999985,
+      "turnsPerSecond": 6.606300385736931,
+      "prompt": {
+        "p50Ms": 147.5717500001192,
+        "p95Ms": 153.70308399992064
+      },
+      "firstQuarter": {
+        "p50Ms": 143.14316600002348,
+        "p95Ms": 144.77491699997336
+      },
+      "lastQuarter": {
+        "p50Ms": 152.3161249998957,
+        "p95Ms": 158.45154200028628
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 15209.529416000005,
+      "turnsPerSecond": 6.574825378542137,
+      "prompt": {
+        "p50Ms": 147.9390625001397,
+        "p95Ms": 153.79154200013727
+      },
+      "firstQuarter": {
+        "p50Ms": 144.0887919999659,
+        "p95Ms": 148.1618329999037
+      },
+      "lastQuarter": {
+        "p50Ms": 153.23395799985155,
+        "p95Ms": 159.898375000339
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 15220.993333999999,
+      "turnsPerSecond": 6.569873450809831,
+      "prompt": {
+        "p50Ms": 148.23189599998295,
+        "p95Ms": 154.38541699992493
+      },
+      "firstQuarter": {
+        "p50Ms": 143.58579100016505,
+        "p95Ms": 146.45691700000316
+      },
+      "lastQuarter": {
+        "p50Ms": 153.07675000000745,
+        "p95Ms": 162.45537499990314
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 13610.438792000059,
+      "turnsPerSecond": 7.347301694547716,
+      "prompt": {
+        "p50Ms": 131.93364549987018,
+        "p95Ms": 138.9619999998249
+      },
+      "firstQuarter": {
+        "p50Ms": 127.23483400000259,
+        "p95Ms": 131.8680839999579
+      },
+      "lastQuarter": {
+        "p50Ms": 137.42470900015905,
+        "p95Ms": 142.51637499965727
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 13597.93991599977,
+      "turnsPerSecond": 7.354055144951539,
+      "prompt": {
+        "p50Ms": 131.72520850016735,
+        "p95Ms": 137.95999999996275
+      },
+      "firstQuarter": {
+        "p50Ms": 127.58295800024644,
+        "p95Ms": 131.1112079997547
+      },
+      "lastQuarter": {
+        "p50Ms": 137.0831669997424,
+        "p95Ms": 146.1667500003241
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 13570.495500000194,
+      "turnsPerSecond": 7.368927685801788,
+      "prompt": {
+        "p50Ms": 131.78891699993983,
+        "p95Ms": 138.08508399967104
+      },
+      "firstQuarter": {
+        "p50Ms": 127.2945409999229,
+        "p95Ms": 134.41991699999198
+      },
+      "lastQuarter": {
+        "p50Ms": 136.5747500001453,
+        "p95Ms": 139.0854170001112
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 13703.645459000021,
+      "turnsPerSecond": 7.297328313052925,
+      "prompt": {
+        "p50Ms": 133.01447850000113,
+        "p95Ms": 139.99650000035763
+      },
+      "firstQuarter": {
+        "p50Ms": 128.1476249997504,
+        "p95Ms": 129.97583399992436
+      },
+      "lastQuarter": {
+        "p50Ms": 138.10120799997821,
+        "p95Ms": 141.95654200017452
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-byte-limit-only",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "bdffa2f6d9ebd84b8142070ed27ac87dcfa2eebd436b731a2264f683cb73b7fd",
+          "mimeType": "image/jpeg",
+          "width": 720,
+          "height": 480,
+          "base64Length": 419624
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 13712.120624999981,
+      "turnsPerSecond": 7.292817991819565,
+      "prompt": {
+        "p50Ms": 132.91216700011864,
+        "p95Ms": 139.9444169998169
+      },
+      "firstQuarter": {
+        "p50Ms": 128.60391699988395,
+        "p95Ms": 130.4653750001453
+      },
+      "lastQuarter": {
+        "p50Ms": 138.45458299992606,
+        "p95Ms": 141.60591700021178
+      }
+    }
+  ],
+  "excluded": []
+}

@@ -1,0 +1,508 @@
+{
+  "panel": "image-rpc-prompt-peak-rss-at-limit",
+  "suite": "image-rpc-prompt-peak-rss-at-limit/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-peak-rss",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · peak RSS",
+      "promptCount": 1,
+      "peakRss": true,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "at-limit",
+        "label": "Image pass-through (at pixel limit)",
+        "generate": {
+          "pattern": "tiles",
+          "format": "png",
+          "width": 1568,
+          "height": 1568
+        },
+        "expect": {
+          "passThrough": true
+        },
+        "input": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-peak-rss.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152272,
+        "settled": 198272
+      },
+      "elapsedMs": 66.75045799999862,
+      "turnsPerSecond": 14.981170616088068,
+      "prompt": {
+        "p50Ms": 66.75045799999862,
+        "p95Ms": 66.75045799999862
+      },
+      "firstQuarter": {
+        "p50Ms": 66.75045799999862,
+        "p95Ms": 66.75045799999862
+      },
+      "lastQuarter": {
+        "p50Ms": 66.75045799999862,
+        "p95Ms": 66.75045799999862
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152896,
+        "settled": 198256
+      },
+      "elapsedMs": 66.32858299999862,
+      "turnsPerSecond": 15.076456555690642,
+      "prompt": {
+        "p50Ms": 66.32858299999862,
+        "p95Ms": 66.32858299999862
+      },
+      "firstQuarter": {
+        "p50Ms": 66.32858299999862,
+        "p95Ms": 66.32858299999862
+      },
+      "lastQuarter": {
+        "p50Ms": 66.32858299999862,
+        "p95Ms": 66.32858299999862
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152720,
+        "settled": 197792
+      },
+      "elapsedMs": 65.61266700000124,
+      "turnsPerSecond": 15.240959493385342,
+      "prompt": {
+        "p50Ms": 65.61266700000124,
+        "p95Ms": 65.61266700000124
+      },
+      "firstQuarter": {
+        "p50Ms": 65.61266700000124,
+        "p95Ms": 65.61266700000124
+      },
+      "lastQuarter": {
+        "p50Ms": 65.61266700000124,
+        "p95Ms": 65.61266700000124
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152400,
+        "settled": 198624
+      },
+      "elapsedMs": 67.75741600000038,
+      "turnsPerSecond": 14.758532114034491,
+      "prompt": {
+        "p50Ms": 67.75741600000038,
+        "p95Ms": 67.75741600000038
+      },
+      "firstQuarter": {
+        "p50Ms": 67.75741600000038,
+        "p95Ms": 67.75741600000038
+      },
+      "lastQuarter": {
+        "p50Ms": 67.75741600000038,
+        "p95Ms": 67.75741600000038
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152384,
+        "settled": 198544
+      },
+      "elapsedMs": 66.17058399999951,
+      "turnsPerSecond": 15.112455407677942,
+      "prompt": {
+        "p50Ms": 66.17058399999951,
+        "p95Ms": 66.17058399999951
+      },
+      "firstQuarter": {
+        "p50Ms": 66.17058399999951,
+        "p95Ms": 66.17058399999951
+      },
+      "lastQuarter": {
+        "p50Ms": 66.17058399999951,
+        "p95Ms": 66.17058399999951
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 153136,
+        "settled": 199328
+      },
+      "elapsedMs": 68.82004199999938,
+      "turnsPerSecond": 14.530650824072573,
+      "prompt": {
+        "p50Ms": 68.82004199999938,
+        "p95Ms": 68.82004199999938
+      },
+      "firstQuarter": {
+        "p50Ms": 68.82004199999938,
+        "p95Ms": 68.82004199999938
+      },
+      "lastQuarter": {
+        "p50Ms": 68.82004199999938,
+        "p95Ms": 68.82004199999938
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 151856,
+        "settled": 198016
+      },
+      "elapsedMs": 66.27120900000227,
+      "turnsPerSecond": 15.089508929887876,
+      "prompt": {
+        "p50Ms": 66.27120900000227,
+        "p95Ms": 66.27120900000227
+      },
+      "firstQuarter": {
+        "p50Ms": 66.27120900000227,
+        "p95Ms": 66.27120900000227
+      },
+      "lastQuarter": {
+        "p50Ms": 66.27120900000227,
+        "p95Ms": 66.27120900000227
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152272,
+        "settled": 200384
+      },
+      "elapsedMs": 68.30391599999712,
+      "turnsPerSecond": 14.640449019058325,
+      "prompt": {
+        "p50Ms": 68.30391599999712,
+        "p95Ms": 68.30391599999712
+      },
+      "firstQuarter": {
+        "p50Ms": 68.30391599999712,
+        "p95Ms": 68.30391599999712
+      },
+      "lastQuarter": {
+        "p50Ms": 68.30391599999712,
+        "p95Ms": 68.30391599999712
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152512,
+        "settled": 197568
+      },
+      "elapsedMs": 64.71066699999938,
+      "turnsPerSecond": 15.453402759702811,
+      "prompt": {
+        "p50Ms": 64.71066699999938,
+        "p95Ms": 64.71066699999938
+      },
+      "firstQuarter": {
+        "p50Ms": 64.71066699999938,
+        "p95Ms": 64.71066699999938
+      },
+      "lastQuarter": {
+        "p50Ms": 64.71066699999938,
+        "p95Ms": 64.71066699999938
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-at-limit",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "7b153ee25e418af7c939dfece1148d5be17e8dab516961e70dbc20d67fea1535",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 74412
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 153056,
+        "settled": 199120
+      },
+      "elapsedMs": 68.61787500000355,
+      "turnsPerSecond": 14.573462089870143,
+      "prompt": {
+        "p50Ms": 68.61787500000355,
+        "p95Ms": 68.61787500000355
+      },
+      "firstQuarter": {
+        "p50Ms": 68.61787500000355,
+        "p95Ms": 68.61787500000355
+      },
+      "lastQuarter": {
+        "p50Ms": 68.61787500000355,
+        "p95Ms": 68.61787500000355
+      }
+    }
+  ],
+  "excluded": []
+}

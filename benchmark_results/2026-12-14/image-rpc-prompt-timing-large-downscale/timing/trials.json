@@ -1,0 +1,468 @@
+{
+  "panel": "image-rpc-prompt-timing-large-downscale",
+  "suite": "image-rpc-prompt-timing-large-downscale/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-timing",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · RPC timing without tools",
+      "promptCount": 100,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "large-downscale",
+        "label": "Large downscale",
+        "generate": {
+          "pattern": "grainy-gradient",
+          "format": "jpeg",
+          "width": 4704,
+          "height": 3120
+        },
+        "expect": {
+          "width": 1568,
+          "height": 1040
+        },
+        "input": {
+          "sha256": "f5090fb92661c1721bf936ff82cdb8a60408cff2b450be4ca67a92ea683f4e91",
+          "mimeType": "image/jpeg",
+          "width": 4704,
+          "height": 3120,
+          "base64Length": 7024148
+        }
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-timing.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 131308.71366699995,
+      "turnsPerSecond": 0.7615640821339617,
+      "prompt": {
+        "p50Ms": 1297.6800000000512,
+        "p95Ms": 1313.2031660000794
+      },
+      "firstQuarter": {
+        "p50Ms": 1292.2087499999907,
+        "p95Ms": 1301.23270900012
+      },
+      "lastQuarter": {
+        "p50Ms": 1306.3222920000553,
+        "p95Ms": 1316.3985830000602
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 131278.57337500015,
+      "turnsPerSecond": 0.7617389298887929,
+      "prompt": {
+        "p50Ms": 1298.7132079999428,
+        "p95Ms": 1308.8547499999404
+      },
+      "firstQuarter": {
+        "p50Ms": 1292.895041000098,
+        "p95Ms": 1303.7292080000043
+      },
+      "lastQuarter": {
+        "p50Ms": 1298.8930839998648,
+        "p95Ms": 1309.6958749999758
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 131501.63008400006,
+      "turnsPerSecond": 0.7604468472073116,
+      "prompt": {
+        "p50Ms": 1301.935770999873,
+        "p95Ms": 1308.0469160000794
+      },
+      "firstQuarter": {
+        "p50Ms": 1296.2114160000347,
+        "p95Ms": 1302.3560419999994
+      },
+      "lastQuarter": {
+        "p50Ms": 1303.753250000067,
+        "p95Ms": 1308.5252910000272
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 131442.17449999973,
+      "turnsPerSecond": 0.7607908221268829,
+      "prompt": {
+        "p50Ms": 1295.5408954999875,
+        "p95Ms": 1321.629250000231
+      },
+      "firstQuarter": {
+        "p50Ms": 1290.3522919998504,
+        "p95Ms": 1294.8310420000926
+      },
+      "lastQuarter": {
+        "p50Ms": 1296.7997909998521,
+        "p95Ms": 1359.171624999959
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 131082.99308300018,
+      "turnsPerSecond": 0.7628754703265068,
+      "prompt": {
+        "p50Ms": 1292.8018120003399,
+        "p95Ms": 1309.7937079998665
+      },
+      "firstQuarter": {
+        "p50Ms": 1296.7024579998106,
+        "p95Ms": 1368.4325410001911
+      },
+      "lastQuarter": {
+        "p50Ms": 1294.7148750000633,
+        "p95Ms": 1304.054207999725
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 112827.76012500003,
+      "turnsPerSecond": 0.8863067022620288,
+      "prompt": {
+        "p50Ms": 1114.0048744999804,
+        "p95Ms": 1125.8324579999316
+      },
+      "firstQuarter": {
+        "p50Ms": 1112.5546669999603,
+        "p95Ms": 1130.576624999987
+      },
+      "lastQuarter": {
+        "p50Ms": 1115.8329169999342,
+        "p95Ms": 1126.155207999982
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 112409.80875000008,
+      "turnsPerSecond": 0.8896020828787321,
+      "prompt": {
+        "p50Ms": 1109.332000000053,
+        "p95Ms": 1119.1200829998124
+      },
+      "firstQuarter": {
+        "p50Ms": 1108.7987919999287,
+        "p95Ms": 1120.0980420000851
+      },
+      "lastQuarter": {
+        "p50Ms": 1109.7441669998225,
+        "p95Ms": 1112.848292000126
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 112484.68449999997,
+      "turnsPerSecond": 0.8890099167233743,
+      "prompt": {
+        "p50Ms": 1110.245437500067,
+        "p95Ms": 1118.2760000000708
+      },
+      "firstQuarter": {
+        "p50Ms": 1106.5883329999633,
+        "p95Ms": 1111.1370830000378
+      },
+      "lastQuarter": {
+        "p50Ms": 1114.2228749999776,
+        "p95Ms": 1123.0725420000963
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 112929.4941250002,
+      "turnsPerSecond": 0.8855082613698002,
+      "prompt": {
+        "p50Ms": 1111.4823330000509,
+        "p95Ms": 1129.5550830001011
+      },
+      "firstQuarter": {
+        "p50Ms": 1109.3822079999372,
+        "p95Ms": 1115.6987080001272
+      },
+      "lastQuarter": {
+        "p50Ms": 1114.6075420002453,
+        "p95Ms": 1124.773499999661
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-timing-large-downscale",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "1f051593d142fb4f9ef090770a2a281bf263abe284e8ed5d4bfec4d3267dadc2",
+          "mimeType": "image/jpeg",
+          "width": 1568,
+          "height": 1040,
+          "base64Length": 150712
+        }
+      },
+      "counts": {
+        "prompts": 100,
+        "turns": 100,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "elapsedMs": 112118.08862499986,
+      "turnsPerSecond": 0.8919167390952312,
+      "prompt": {
+        "p50Ms": 1105.3589375000447,
+        "p95Ms": 1116.1692920001224
+      },
+      "firstQuarter": {
+        "p50Ms": 1104.6617919998243,
+        "p95Ms": 1113.3821250000037
+      },
+      "lastQuarter": {
+        "p50Ms": 1105.184084000066,
+        "p95Ms": 1116.1692920001224
+      }
+    }
+  ],
+  "excluded": []
+}

@@ -11,7 +11,8 @@ const titles = { "rpc-text": "RPC text baseline", "tool-timing": "Tool timing wi
 const number = n => n.toLocaleString("en-US");
 const fixed = (n, digits) => n == null ? "—" : n.toFixed(digits);
 
-function comparisonReadme({ date, releases }, datasets) {
+function comparisonReadme({ date, releases, revisionLabels }, datasets) {
+  const display = release => revisionLabels?.[release] ? `${release} (${revisionLabels[release]})` : release;
   const environments = datasets.map(({ settings: s }) => [s.host, `Node ${s.nodeVersion}`, s.model]);
   const shared = environments[0].map((v, i) => environments.every(env => env[i] === v));
   const images = datasets.some(data => data.settings.workload.imageCase);
@@ -32,7 +33,7 @@ function comparisonReadme({ date, releases }, datasets) {
           : `${prompts} prompts per fresh session, without tools or compaction. Changes compare median session time.`;
         lines.push(description, "");
       }
-      lines.push(`### ${w.imageCase.label}`, "", imageTables(data, releases, datasets), links, "");
+      lines.push(`### ${w.imageCase.label}`, "", imageTables(data, releases, datasets, display), links, "");
       continue;
     }
     lines.push(`## ${titles[panel]}`, "");
@@ -59,7 +60,7 @@ function comparisonReadme({ date, releases }, datasets) {
       const digits = heap ? 3 : 0;
       const values = tool ? [fixed(first, 2), fixed(last, 2)] :
         [fixed(range?.median, digits), range ? `${fixed(range.min, digits)}–${fixed(range.max, digits)}` : "—"];
-      lines.push(`| ${release} | ${completed}/${attempts} | ${values.join(" | ")} |`);
+      lines.push(`| ${display(release)} | ${completed}/${attempts} | ${values.join(" | ")} |`);
     }
     lines.push("", links, "");
   }

@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14 UTC",
+  "releases": [
+    "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf"
+  ],
+  "revisionLabels": {
+    "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00": "main",
+    "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf": "image encoding PR"
+  },
+  "sources": {
+    "image-rpc-prompt-timing-no-image": "image-rpc-prompt-timing-no-image/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-below-limit": "image-rpc-prompt-timing-below-limit/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-at-limit": "image-rpc-prompt-timing-at-limit/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-one-pixel-over": "image-rpc-prompt-timing-one-pixel-over/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-moderate-downscale": "image-rpc-prompt-timing-moderate-downscale/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-large-downscale": "image-rpc-prompt-timing-large-downscale/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-byte-limit-only": "image-rpc-prompt-timing-byte-limit-only/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-timing-repeated-downsizing": "image-rpc-prompt-timing-repeated-downsizing/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-no-image": "image-rpc-prompt-peak-rss-no-image/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-below-limit": "image-rpc-prompt-peak-rss-below-limit/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-at-limit": "image-rpc-prompt-peak-rss-at-limit/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-one-pixel-over": "image-rpc-prompt-peak-rss-one-pixel-over/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-moderate-downscale": "image-rpc-prompt-peak-rss-moderate-downscale/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-large-downscale": "image-rpc-prompt-peak-rss-large-downscale/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-byte-limit-only": "image-rpc-prompt-peak-rss-byte-limit-only/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1",
+    "image-rpc-prompt-peak-rss-repeated-downsizing": "image-rpc-prompt-peak-rss-repeated-downsizing/timing/fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00/run-1"
+  }
+}

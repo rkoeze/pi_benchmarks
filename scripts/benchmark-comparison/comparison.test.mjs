@@ -199,3 +199,25 @@ test("the December 10 batch's 105 published records reproduce the summaries and 
   ]);
   assert.deepEqual(readdirSync(dir).sort(), ["README.md", config, ...panels.map(p => sources[p].split("/")[0])].sort());
 });
+
+test("December 14 image trials reproduce the labeled README and unannotated case summaries", t => {
+  const dir = tempDir(t), published = join(root, "benchmark_results/2026-12-14");
+  const config = "benchmark-comparison.json";
+  copyFileSync(join(published, config), join(dir, config));
+  const { releases: [main, pr], sources } = readJson(join(dir, config));
+  const suites = Object.values(sources).map(source => dirname(dirname(source)));
+  for (const suite of suites) {
+    mkdirSync(join(dir, suite), { recursive: true });
+    copyFileSync(join(published, suite, "trials.json"), join(dir, suite, "trials.json"));
+  }
+  execFileSync(process.execPath, [reportCli, dir]);
+  const md = read(join(dir, "README.md"));
+  assert.equal(md, read(join(published, "README.md")));
+  for (const text of [`| ${main} (main) |`, `| ${pr} (image encoding PR) |`, `Change vs ${main} (main)`, `Δ vs ${main} (main)`]) {
+    assert.ok(md.includes(text), text);
+  }
+  for (const suite of suites) {
+    const file = join(suite, "summary.md");
+    assert.equal(read(join(dir, file)), read(join(published, file)));
+  }
+});

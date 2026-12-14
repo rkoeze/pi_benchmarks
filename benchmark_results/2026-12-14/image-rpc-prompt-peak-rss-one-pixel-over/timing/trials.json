@@ -1,0 +1,509 @@
+{
+  "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+  "suite": "image-rpc-prompt-peak-rss-one-pixel-over/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-peak-rss",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · peak RSS",
+      "promptCount": 1,
+      "peakRss": true,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "one-pixel-over",
+        "label": "One pixel over",
+        "generate": {
+          "pattern": "tiles",
+          "format": "png",
+          "width": 1569,
+          "height": 1568
+        },
+        "expect": {
+          "width": 1568,
+          "height": 1567
+        },
+        "input": {
+          "sha256": "b2de6ddeaac381fa389f9afbfa9f67ab5b0f35e09507ea2321623cecfd782f85",
+          "mimeType": "image/png",
+          "width": 1569,
+          "height": 1568,
+          "base64Length": 76500
+        }
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-peak-rss.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152256,
+        "settled": 239504
+      },
+      "elapsedMs": 721.9024999999965,
+      "turnsPerSecond": 1.3852286146675,
+      "prompt": {
+        "p50Ms": 721.9024999999965,
+        "p95Ms": 721.9024999999965
+      },
+      "firstQuarter": {
+        "p50Ms": 721.9024999999965,
+        "p95Ms": 721.9024999999965
+      },
+      "lastQuarter": {
+        "p50Ms": 721.9024999999965,
+        "p95Ms": 721.9024999999965
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152672,
+        "settled": 238576
+      },
+      "elapsedMs": 720.7059590000063,
+      "turnsPerSecond": 1.3875284192009731,
+      "prompt": {
+        "p50Ms": 720.7059590000063,
+        "p95Ms": 720.7059590000063
+      },
+      "firstQuarter": {
+        "p50Ms": 720.7059590000063,
+        "p95Ms": 720.7059590000063
+      },
+      "lastQuarter": {
+        "p50Ms": 720.7059590000063,
+        "p95Ms": 720.7059590000063
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152848,
+        "settled": 239872
+      },
+      "elapsedMs": 723.133084000001,
+      "turnsPerSecond": 1.3828713166717714,
+      "prompt": {
+        "p50Ms": 723.133084000001,
+        "p95Ms": 723.133084000001
+      },
+      "firstQuarter": {
+        "p50Ms": 723.133084000001,
+        "p95Ms": 723.133084000001
+      },
+      "lastQuarter": {
+        "p50Ms": 723.133084000001,
+        "p95Ms": 723.133084000001
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152448,
+        "settled": 239264
+      },
+      "elapsedMs": 723.8000419999953,
+      "turnsPerSecond": 1.381597046107945,
+      "prompt": {
+        "p50Ms": 723.8000419999953,
+        "p95Ms": 723.8000419999953
+      },
+      "firstQuarter": {
+        "p50Ms": 723.8000419999953,
+        "p95Ms": 723.8000419999953
+      },
+      "lastQuarter": {
+        "p50Ms": 723.8000419999953,
+        "p95Ms": 723.8000419999953
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 158544,
+        "settled": 246080
+      },
+      "elapsedMs": 727.0917909999989,
+      "turnsPerSecond": 1.3753421677676478,
+      "prompt": {
+        "p50Ms": 727.0917909999989,
+        "p95Ms": 727.0917909999989
+      },
+      "firstQuarter": {
+        "p50Ms": 727.0917909999989,
+        "p95Ms": 727.0917909999989
+      },
+      "lastQuarter": {
+        "p50Ms": 727.0917909999989,
+        "p95Ms": 727.0917909999989
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152160,
+        "settled": 236448
+      },
+      "elapsedMs": 451.5483749999985,
+      "turnsPerSecond": 2.2146021453404705,
+      "prompt": {
+        "p50Ms": 451.5483749999985,
+        "p95Ms": 451.5483749999985
+      },
+      "firstQuarter": {
+        "p50Ms": 451.5483749999985,
+        "p95Ms": 451.5483749999985
+      },
+      "lastQuarter": {
+        "p50Ms": 451.5483749999985,
+        "p95Ms": 451.5483749999985
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152672,
+        "settled": 238048
+      },
+      "elapsedMs": 453.57024999999703,
+      "turnsPerSecond": 2.2047301382751767,
+      "prompt": {
+        "p50Ms": 453.57024999999703,
+        "p95Ms": 453.57024999999703
+      },
+      "firstQuarter": {
+        "p50Ms": 453.57024999999703,
+        "p95Ms": 453.57024999999703
+      },
+      "lastQuarter": {
+        "p50Ms": 453.57024999999703,
+        "p95Ms": 453.57024999999703
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152624,
+        "settled": 238048
+      },
+      "elapsedMs": 453.8006669999959,
+      "turnsPerSecond": 2.203610687949934,
+      "prompt": {
+        "p50Ms": 453.8006669999959,
+        "p95Ms": 453.8006669999959
+      },
+      "firstQuarter": {
+        "p50Ms": 453.8006669999959,
+        "p95Ms": 453.8006669999959
+      },
+      "lastQuarter": {
+        "p50Ms": 453.8006669999959,
+        "p95Ms": 453.8006669999959
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152848,
+        "settled": 237408
+      },
+      "elapsedMs": 451.6212499999965,
+      "turnsPerSecond": 2.2142447902971965,
+      "prompt": {
+        "p50Ms": 451.6212499999965,
+        "p95Ms": 451.6212499999965
+      },
+      "firstQuarter": {
+        "p50Ms": 451.6212499999965,
+        "p95Ms": 451.6212499999965
+      },
+      "lastQuarter": {
+        "p50Ms": 451.6212499999965,
+        "p95Ms": 451.6212499999965
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-one-pixel-over",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "4d4f8e26f904f3c6eb1ccf9e4ae616d6e465237a05dc83a66d1c401a601f1e9c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1567,
+          "base64Length": 135344
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152352,
+        "settled": 237568
+      },
+      "elapsedMs": 454.03775000000314,
+      "turnsPerSecond": 2.2024600377391375,
+      "prompt": {
+        "p50Ms": 454.03775000000314,
+        "p95Ms": 454.03775000000314
+      },
+      "firstQuarter": {
+        "p50Ms": 454.03775000000314,
+        "p95Ms": 454.03775000000314
+      },
+      "lastQuarter": {
+        "p50Ms": 454.03775000000314,
+        "p95Ms": 454.03775000000314
+      }
+    }
+  ],
+  "excluded": []
+}

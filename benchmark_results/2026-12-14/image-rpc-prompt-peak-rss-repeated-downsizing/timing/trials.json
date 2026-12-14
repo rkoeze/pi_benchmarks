@@ -1,0 +1,509 @@
+{
+  "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+  "suite": "image-rpc-prompt-peak-rss-repeated-downsizing/timing",
+  "settings": {
+    "host": "Roberts-MBP-2 · Darwin 25.6.0 arm64 (Apple M2 Pro)",
+    "nodeVersion": "v22.23.2",
+    "nodeExecutable": "/Users/rkoeze/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rpcClientRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+    "model": "faux/faux-1",
+    "workload": {
+      "name": "image-rpc-prompt-peak-rss",
+      "tools": {},
+      "toolCalls": [],
+      "version": 1,
+      "label": "Prompt image · peak RSS",
+      "promptCount": 1,
+      "peakRss": true,
+      "toolCallsPerPrompt": 0,
+      "seed": 42,
+      "prompt": {
+        "bytes": 32
+      },
+      "finalResponse": {
+        "bytes": 256
+      },
+      "compaction": {
+        "enabled": false
+      },
+      "model": {
+        "inputLimits": {
+          "images": {
+            "resize": {
+              "maxWidth": 1568,
+              "maxHeight": 1568,
+              "maxBytes": 524288,
+              "jpegQuality": 75
+            }
+          }
+        }
+      },
+      "imageCase": {
+        "id": "repeated-downsizing",
+        "label": "Repeated downsizing",
+        "generate": {
+          "pattern": "noise",
+          "format": "png",
+          "width": 1568,
+          "height": 1568
+        },
+        "expect": {
+          "width": 882,
+          "height": 882
+        },
+        "input": {
+          "sha256": "e2e48017bf2ee2da33c15afda1cbec67ce62c3e60e87cc87b654383fc7eb1b1c",
+          "mimeType": "image/png",
+          "width": 1568,
+          "height": 1568,
+          "base64Length": 13115844
+        }
+      }
+    },
+    "builtins": [
+      "llama.cpp",
+      "codemode",
+      "tool-search",
+      "mcp"
+    ],
+    "measurement": "timing",
+    "scenarioPath": "/Users/rkoeze/Development/pi_benchmarks/scenarios/image-rpc-prompt-peak-rss.yaml",
+    "photonVersion": "0.3.4",
+    "postGcEvery": null,
+    "traceGc": false,
+    "snapshots": []
+  },
+  "trials": [
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 153312,
+        "settled": 403440
+      },
+      "elapsedMs": 1658.728541000004,
+      "turnsPerSecond": 0.6028714013669326,
+      "prompt": {
+        "p50Ms": 1658.728541000004,
+        "p95Ms": 1658.728541000004
+      },
+      "firstQuarter": {
+        "p50Ms": 1658.728541000004,
+        "p95Ms": 1658.728541000004
+      },
+      "lastQuarter": {
+        "p50Ms": 1658.728541000004,
+        "p95Ms": 1658.728541000004
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152016,
+        "settled": 403040
+      },
+      "elapsedMs": 1662.260249999992,
+      "turnsPerSecond": 0.6015905150833059,
+      "prompt": {
+        "p50Ms": 1662.260249999992,
+        "p95Ms": 1662.260249999992
+      },
+      "firstQuarter": {
+        "p50Ms": 1662.260249999992,
+        "p95Ms": 1662.260249999992
+      },
+      "lastQuarter": {
+        "p50Ms": 1662.260249999992,
+        "p95Ms": 1662.260249999992
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152352,
+        "settled": 402784
+      },
+      "elapsedMs": 1663.6504579999892,
+      "turnsPerSecond": 0.6010878037458555,
+      "prompt": {
+        "p50Ms": 1663.6504579999892,
+        "p95Ms": 1663.6504579999892
+      },
+      "firstQuarter": {
+        "p50Ms": 1663.6504579999892,
+        "p95Ms": 1663.6504579999892
+      },
+      "lastQuarter": {
+        "p50Ms": 1663.6504579999892,
+        "p95Ms": 1663.6504579999892
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 151824,
+        "settled": 402704
+      },
+      "elapsedMs": 1665.841499999995,
+      "turnsPerSecond": 0.6002972071472604,
+      "prompt": {
+        "p50Ms": 1665.841499999995,
+        "p95Ms": 1665.841499999995
+      },
+      "firstQuarter": {
+        "p50Ms": 1665.841499999995,
+        "p95Ms": 1665.841499999995
+      },
+      "lastQuarter": {
+        "p50Ms": 1665.841499999995,
+        "p95Ms": 1665.841499999995
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "piRevision": "fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 151968,
+        "settled": 401616
+      },
+      "elapsedMs": 1668.0550829999993,
+      "turnsPerSecond": 0.5995005861566026,
+      "prompt": {
+        "p50Ms": 1668.0550829999993,
+        "p95Ms": 1668.0550829999993
+      },
+      "firstQuarter": {
+        "p50Ms": 1668.0550829999993,
+        "p95Ms": 1668.0550829999993
+      },
+      "lastQuarter": {
+        "p50Ms": 1668.0550829999993,
+        "p95Ms": 1668.0550829999993
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 1,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152912,
+        "settled": 338560
+      },
+      "elapsedMs": 1625.2435410000035,
+      "turnsPerSecond": 0.6152924006605838,
+      "prompt": {
+        "p50Ms": 1625.2435410000035,
+        "p95Ms": 1625.2435410000035
+      },
+      "firstQuarter": {
+        "p50Ms": 1625.2435410000035,
+        "p95Ms": 1625.2435410000035
+      },
+      "lastQuarter": {
+        "p50Ms": 1625.2435410000035,
+        "p95Ms": 1625.2435410000035
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 2,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152624,
+        "settled": 338416
+      },
+      "elapsedMs": 1622.173834000001,
+      "turnsPerSecond": 0.6164567440557048,
+      "prompt": {
+        "p50Ms": 1622.173834000001,
+        "p95Ms": 1622.173834000001
+      },
+      "firstQuarter": {
+        "p50Ms": 1622.173834000001,
+        "p95Ms": 1622.173834000001
+      },
+      "lastQuarter": {
+        "p50Ms": 1622.173834000001,
+        "p95Ms": 1622.173834000001
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 3,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152752,
+        "settled": 338592
+      },
+      "elapsedMs": 1630.9590830000088,
+      "turnsPerSecond": 0.6131361665803327,
+      "prompt": {
+        "p50Ms": 1630.9590830000088,
+        "p95Ms": 1630.9590830000088
+      },
+      "firstQuarter": {
+        "p50Ms": 1630.9590830000088,
+        "p95Ms": 1630.9590830000088
+      },
+      "lastQuarter": {
+        "p50Ms": 1630.9590830000088,
+        "p95Ms": 1630.9590830000088
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 4,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152976,
+        "settled": 340416
+      },
+      "elapsedMs": 1624.338957999993,
+      "turnsPerSecond": 0.6156350526932349,
+      "prompt": {
+        "p50Ms": 1624.338957999993,
+        "p95Ms": 1624.338957999993
+      },
+      "firstQuarter": {
+        "p50Ms": 1624.338957999993,
+        "p95Ms": 1624.338957999993
+      },
+      "lastQuarter": {
+        "p50Ms": 1624.338957999993,
+        "p95Ms": 1624.338957999993
+      }
+    },
+    {
+      "panel": "image-rpc-prompt-peak-rss-repeated-downsizing",
+      "piVersion": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "piRevision": "f4e6b6e9fdf46f4736577f4e216e41ef64a00edf",
+      "round": 5,
+      "outcome": "completed",
+      "failure": null,
+      "completedCompactions": 0,
+      "imageVerification": {
+        "imageCount": 1,
+        "output": {
+          "sha256": "69b3496687d768960716f2dc558c987c93c61ae5d08208e67513ba639ebee970",
+          "mimeType": "image/jpeg",
+          "width": 882,
+          "height": 882,
+          "base64Length": 516324
+        }
+      },
+      "counts": {
+        "prompts": 1,
+        "turns": 1,
+        "toolCalls": 0,
+        "compactions": 0
+      },
+      "peakRssKiB": {
+        "ready": 152592,
+        "settled": 338800
+      },
+      "elapsedMs": 1632.6546660000022,
+      "turnsPerSecond": 0.6124993979590284,
+      "prompt": {
+        "p50Ms": 1632.6546660000022,
+        "p95Ms": 1632.6546660000022
+      },
+      "firstQuarter": {
+        "p50Ms": 1632.6546660000022,
+        "p95Ms": 1632.6546660000022
+      },
+      "lastQuarter": {
+        "p50Ms": 1632.6546660000022,
+        "p95Ms": 1632.6546660000022
+      }
+    }
+  ],
+  "excluded": []
+}
