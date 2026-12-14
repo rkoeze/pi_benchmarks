@@ -213,7 +213,10 @@ test("December 14 image trials reproduce the labeled README and unannotated case
   execFileSync(process.execPath, [reportCli, dir]);
   const md = read(join(dir, "README.md"));
   assert.equal(md, read(join(published, "README.md")));
-  for (const text of [`| ${main} (main) |`, `| ${pr} (image encoding PR) |`, `Change vs ${main} (main)`, `Δ vs ${main} (main)`]) {
+  const [intro] = md.split("\n## ");
+  assert.ok(intro.includes(`- **main**: \`${main}\`\n- **image encoding PR**: \`${pr}\``));
+  assert.deepEqual(md.match(/\b[0-9a-f]{40}\b/g), [main, pr]);
+  for (const text of ["| main |", "| image encoding PR |", "Change vs main |", "Δ vs main (MiB) |"]) {
     assert.ok(md.includes(text), text);
   }
   for (const suite of suites) {

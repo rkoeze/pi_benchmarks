@@ -12,12 +12,15 @@ const number = n => n.toLocaleString("en-US");
 const fixed = (n, digits) => n == null ? "—" : n.toFixed(digits);
 
 function comparisonReadme({ date, releases, revisionLabels }, datasets) {
-  const display = release => revisionLabels?.[release] ? `${release} (${revisionLabels[release]})` : release;
+  const display = release => revisionLabels?.[release] || release;
   const environments = datasets.map(({ settings: s }) => [s.host, `Node ${s.nodeVersion}`, s.model]);
   const shared = environments[0].map((v, i) => environments.every(env => env[i] === v));
   const images = datasets.some(data => data.settings.workload.imageCase);
   const lines = [images ? "# Pi revision comparison" : "# Pi release comparison", "",
     [date, ...environments[0].filter((_, i) => shared[i])].join(" · "), ""];
+  const labeled = releases.filter(release => revisionLabels?.[release]);
+  if (labeled.length) lines.push(...labeled.map(release => `- **${display(release)}**: \`${release}\``), "");
+
   for (const [i, data] of datasets.entries()) {
     const { panel, suite, settings: { workload: w, postGcEvery } } = data;
     const prompts = number(w.promptCount), tool = panel === "tool-timing", heap = panel === "post-gc";
